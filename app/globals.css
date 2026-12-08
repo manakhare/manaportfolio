@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --night: #050b09;
+  --moss: #1d3a2a;
+  --glow: #d9ec6f; /* the greenish-yellow light */
+  --glow-soft: rgba(217, 236, 111, 0.35);
+  --parchment: #eadcbc;
+  --parchment-deep: #d8c49a;
+  --ink: #2a1f14;
+  --mist: #c9d8cf;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: var(--night);
+  --color-moss: var(--moss);
+  --color-glow: var(--glow);
+  --color-parchment: var(--parchment);
+  --color-parchment-deep: var(--parchment-deep);
+  --color-ink: var(--ink);
+  --color-mist: var(--mist);
+  --font-display: var(--font-fell);
+  --font-serif: var(--font-garamond);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--night);
+  color: var(--mist);
+  font-family: var(--font-garamond), Georgia, serif;
+}
+
+/* Parchment surface used by the book popup, panels and the map. */
+.parchment {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 248, 225, 0.65), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(120, 85, 40, 0.25), transparent 60%),
+    linear-gradient(135deg, var(--parchment), var(--parchment-deep));
+  border: 1px solid rgba(90, 60, 25, 0.55);
+  box-shadow:
+    inset 0 0 0 4px rgba(234, 220, 188, 0.9),
+    inset 0 0 0 5px rgba(90, 60, 25, 0.45),
+    inset 0 0 40px rgba(110, 75, 30, 0.35),
+    0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.glass {
+  background: rgba(5, 14, 11, 0.55);
+  border: 1px solid rgba(217, 236, 111, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.glow-text {
+  color: var(--glow);
+  text-shadow: 0 0 18px var(--glow-soft), 0 0 2px rgba(0, 0, 0, 0.8);
+}
+
+.focus-ring:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

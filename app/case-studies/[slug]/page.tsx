@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getProject, projects } from "@/lib/content";
+
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = getProject((await params).slug);
+  return p ? { title: `${p.title}: case study`, description: p.summary } : {};
+}
+
+// The full tale for one project, readable without the 3D world.
+export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
+  const p = getProject((await params).slug);
+  if (!p) notFound();
+  const sections = [
+    ...(p.caseStudy?.sections.map((s) => ({ h: s.heading, body: s.body })) ?? []),
+    { h: "How it fits together", body: [p.architecture] },
+  ];
+  return (
+    <div className="min-h-screen bg-night px-3 py-6 sm:px-6 sm:py-12">
+      <article className="parchment mx-auto max-w-3xl rounded-lg p-6 sm:p-12">
+        <div className="flex flex-wrap gap-4 text-sm">
+          <Link href={`/falls/${p.slug}`} className="underline">← Back to the falls</Link>
+          <Link href="/shortcut" className="underline">All work</Link>
+        </div>
+        <p className="mt-6 text-xs uppercase tracking-[0.3em] opacity-70">{p.category} · {p.year} · {p.role.join(", ")}</p>
+        <h1 className="mt-1 font-display text-4xl sm:text-5xl">{p.title}</h1>
+        <p className="mt-2 text-xl italic">{p.tagline}</p>
+        <p className="mt-6 text-lg leading-relaxed">{p.summary}</p>
+        {sections.map((s) => (
+          <section key={s.h} className="mt-8">
+            <h2 className="font-display text-2xl">{s.h}</h2>
+            {s.body.map((para) => (
+              <p key={para} className="mt-2 text-lg leading-relaxed">{para}</p>
+            ))}
+          </section>
+        ))}
+        {p.decisions.length > 0 && (
+          <section className="mt-8">
+            <h2 className="font-display text-2xl">Choices & why</h2>
+            <ul className="mt-2 space-y-3 text-lg">
+              {p.decisions.map((d) => (
+                <li key={d.choice}><strong>{d.choice}.</strong> {d.why}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className="mt-8 opacity-80">Built with {p.stack.join(" · ")}</p>
+      </article>
+    </div>
+  );
+}
