@@ -34,6 +34,16 @@ export const profile = {
     "I've spent three years building production software, most recently at Lucio AI. There I led an AI-powered Microsoft Word add-in that cut 400-page legal reviews from 11 minutes to 12 seconds, built role-based access across the stack, and shaped a design system from the ground up.",
     "I read a lot of fantasy, and it shows. I like building things that feel like somewhere you've wandered into, not just something you scroll past.",
   ],
+  // The short welcome carved into the hollow's wall (the full bio is one click away).
+  wall: {
+    heading: "Welcome, wanderer",
+    lines: [
+      "I am Mana, a creative developer who carries an idea the whole way:",
+      "from the first question, through product and design, to code that goes live.",
+      "At Lucio AI I led an AI add-in that cut 400-page legal reviews from 11 minutes to 12 seconds.",
+      "I read fantasy, and it shows. I build places you wander into, not pages you scroll past.",
+    ],
+  },
   email: "manakhare5@gmail.com",
   resume: "/resume.pdf",
   socials: [
