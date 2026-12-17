@@ -2,15 +2,16 @@ import Link from "next/link";
 import WaveSound from "@/components/beach/WaveSound";
 import BeachCanvas from "@/components/book/BeachCanvas";
 import BookController from "@/components/book/BookController";
+import Cover from "@/components/book/Cover";
 import Ribbons from "@/components/book/Ribbons";
 import SandProps from "@/components/book/SandProps";
 import { profile } from "@/lib/content";
 
-// Runs before first paint. On a first visit to the home page (and only when
-// motion is welcome) the book starts closed so the cover can open; the book
-// controller opens it. If the JavaScript never arrives, it opens anyway after
-// a few seconds: the content is never held hostage by the intro.
-const introScript = `(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(sessionStorage.getItem("mk-opened"))return;d.dataset.intro="closed";setTimeout(function(){if(d.dataset.intro==="closed")d.dataset.intro="open"},5000)}catch(e){}})();`;
+// Runs before first paint. Landing on the home page, the scrapbook lies
+// closed on the sand until you tap it (or press a key, scroll or swipe).
+// If the JavaScript never arrives, it opens by itself so the content is never
+// held hostage by the cover.
+const introScript = `(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.intro="closed";setTimeout(function(){if(d.dataset.intro==="closed"&&!("ready" in d.dataset))d.dataset.intro="open"},8000)}catch(e){}})();`;
 
 export default function BookLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,18 +30,19 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
         <SandProps />
         <main id="main" className="scroller">
           <div className="book">
-            {/* The front cover, only shown while the book opens on a first visit. */}
-            <div className="cover-leaf" aria-hidden>
-              <div className="cover-face">
-                <div className="cover-label">
-                  <strong>{profile.name}</strong>
-                  <span>field notes</span>
-                </div>
-              </div>
-            </div>
+            <Cover />
             {children}
             <div className="turn-layer" aria-hidden />
+            <div className="rings" aria-hidden />
             <Ribbons />
+            {/* Shown only while the book is closed. */}
+            <button type="button" className="cover-hit" aria-label={`Open ${profile.name}'s scrapbook`} />
+            <p className="open-hint" aria-hidden>
+              <svg viewBox="0 0 60 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M56 32 C 40 38, 18 32, 8 12 M8 12 L7 25 M8 12 L20 16" />
+              </svg>
+              psst… open me
+            </p>
           </div>
         </main>
 

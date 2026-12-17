@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Spread from "@/components/book/Spread";
+import { Doodle, Label, PaperClip, Tag, Washi } from "@/components/book/Decor";
 import Sticker, { Polaroid } from "@/components/book/Sticker";
 import { art, photos } from "@/lib/assets";
 import { pageMeta } from "@/lib/seo";
 import { spreadById } from "@/lib/spreads";
-import { tornPolygon } from "@/lib/torn";
 
 const def = spreadById("process");
 export const metadata = pageMeta({ title: def.title, description: def.description, path: def.path });
@@ -44,9 +44,14 @@ export default function ProcessSpread() {
   return (
     <Spread
       id="process"
+      papers={["lined", "grid"]}
       left={
         <>
-          <div aria-hidden className="grid-paper absolute" style={{ right: "-3%", top: "-2%", width: u(40), height: u(26), rotate: "3deg", clipPath: tornPolygon(31, { edges: "lb", jag: 3 }) }} />
+          <Washi x="-4%" y="4%" w={24} r={-32} pattern="stripes" tone="peach" />
+          <Label x="70%" y="2%" r={6} tone="red">
+            Journal
+          </Label>
+          <Doodle kind="star" x="86%" y="72%" w={6} tone="#b0412a" />
           <Sticker {...art.yarrow} x="82%" y="80%" w={13} r={-12} d={0.4} />
           <div className="page-inner">
             <p className="kicker">One idea, the whole way</p>
@@ -65,6 +70,11 @@ export default function ProcessSpread() {
       right={
         <>
           <Polaroid {...photos.footprints} x="61%" y="4%" w={33} r={5} d={0.3} caption="one step at a time" />
+          <PaperClip x="66%" y="1.5%" w={4} r={8} z={2} />
+          <Doodle kind="birds" x="66%" y="64%" w={9} />
+          <Tag x="60%" y="44%" r={5}>
+            SmartCook
+          </Tag>
           <div className="page-inner">
             <p className="hand" style={{ fontSize: `max(18px, ${u(5)})` }}>
               then…

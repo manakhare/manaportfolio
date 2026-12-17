@@ -1,4 +1,5 @@
 import Spread from "@/components/book/Spread";
+import { Label, Lace, Scrap, Washi } from "@/components/book/Decor";
 import Sticker, { Polaroid } from "@/components/book/Sticker";
 import { art, photos } from "@/lib/assets";
 import { history } from "@/lib/content";
@@ -32,8 +33,13 @@ export default function JourneySpread() {
   return (
     <Spread
       id="journey"
+      papers={["cream", "wash"]}
       left={
         <>
+          <Scrap paper="stars" x="74%" y="-2%" w={32} h={170} seed={17} edges="l" jag={5} />
+          <Label x="52%" y="7%" r={-5} tone="cream">
+            Bon voyage
+          </Label>
           <div className="page-inner">
             <p className="kicker">Boarding passes, so far</p>
             <h1 id="journey-title" className="page-title" style={{ marginTop: u(1.5) }}>
@@ -51,7 +57,11 @@ export default function JourneySpread() {
           <div className="page-inner">
             <Tickets from={3} to={history.length} />
           </div>
+          <Lace x="4%" y="50%" w={92} h={4.5} r={-1} />
+          <Washi x="38%" y="54%" w={18} r={-12} pattern="dots" tone="lilac" />
           <Polaroid {...photos.palms} x="8%" y="54%" w={36} r={-5} d={0.35} caption="always near the sea" />
+          <Sticker {...art.lighthouse} x="80%" y="40%" w={18} r={6} d={0.6} />
+          <Sticker {...art.wave} x="74%" y="78%" w={22} r={-4} d={0.7} drift={7} />
           <Polaroid {...photos.dusk} x="52%" y="58%" w={34} r={6} d={0.5} caption="dusk, again" tape="#bcd3ec" />
         </>
       }

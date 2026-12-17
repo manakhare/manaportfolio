@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Doodle, Label } from "@/components/book/Decor";
+import Sticker from "@/components/book/Sticker";
+import { art } from "@/lib/assets";
 import Spread from "@/components/book/Spread";
 import { projects, type Project } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
@@ -34,7 +37,14 @@ export default function WorkSpread() {
   return (
     <Spread
       id="work"
+      papers={["stars", "kraft"]}
       left={
+        <>
+        <Label x="58%" y="6%" r={4} tone="blue">
+          Selected work
+        </Label>
+        <Doodle kind="sparkle" x="46%" y="5%" w={6} />
+        <Sticker {...art.starfish} x="85%" y="88%" w={11} r={20} d={0.6} />
         <div className="page-inner">
           <p className="kicker">Postcards from the desk</p>
           <h1 id="work-title" className="page-title" style={{ marginTop: u(1.5) }}>
@@ -45,8 +55,11 @@ export default function WorkSpread() {
           </p>
           <Postcards items={projects.slice(0, 4)} />
         </div>
+        </>
       }
       right={
+        <>
+        <Sticker {...art.bow} x="84%" y="-2%" w={10} r={14} d={0.4} z={3} />
         <div className="page-inner">
             <Postcards items={projects.slice(4, 8)} />
             <p className="flex flex-wrap items-center justify-between" style={{ marginTop: u(4), gap: u(2) }}>
@@ -58,6 +71,7 @@ export default function WorkSpread() {
               </Link>
             </p>
         </div>
+        </>
       }
     />
   );

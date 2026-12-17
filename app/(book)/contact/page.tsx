@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Spread from "@/components/book/Spread";
+import { Bow, Label, PaperClip, Tag } from "@/components/book/Decor";
 import Sticker, { Polaroid } from "@/components/book/Sticker";
 import { art, photos } from "@/lib/assets";
 import { faq, profile } from "@/lib/content";
@@ -19,8 +20,13 @@ export default function ContactSpread() {
   return (
     <Spread
       id="contact"
+      papers={["wash", "lined"]}
       left={
         <>
+          <Tag x="62%" y="5%" r={6}>
+            write to me!
+          </Tag>
+          <Sticker {...art.bottle} x="80%" y="34%" w={10} r={14} d={0.5} />
           <div className="page-inner">
             <p className="kicker">A postcard back</p>
             <h1 id="contact-title" className="page-title" style={{ marginTop: u(1.5) }}>
@@ -50,6 +56,7 @@ export default function ContactSpread() {
             </nav>
           </div>
           <Polaroid {...photos.peace} x="58%" y="58%" w={34} r={6} d={0.4} caption="see you soon" />
+          <Bow x="53%" y="55%" w={12} r={-14} z={3} />
           <Sticker {...art.stamp} x="36%" y="72%" w={13} r={-8} d={0.3} />
         </>
       }
@@ -68,6 +75,10 @@ export default function ContactSpread() {
               ))}
             </ul>
           </div>
+          <PaperClip x="84%" y="12%" w={4} r={-6} z={2} />
+          <Label x="54%" y="90%" r={-3} tone="cream">
+            Write back soon
+          </Label>
           <Sticker {...art.rose} x="80%" y="66%" w={15} r={-10} d={0.5} />
           <Sticker {...art.seagull} x="8%" y="80%" w={16} d={0.6} />
         </>

@@ -22,6 +22,15 @@ export const art = {
   bagCutout: a("bag-cutout.webp", 684, 684),
   scallopCutout: a("scallop-cutout.webp", 350, 320),
   conchCutout: a("conch-cutout.webp", 394, 244),
+  // Painted die-cut stickers (art/scrapbook/cut-stickers.cjs).
+  turtle: a("sticker-turtle.webp", 490, 520),
+  lighthouse: a("sticker-lighthouse.webp", 488, 520),
+  bottle: a("sticker-bottle.webp", 266, 520),
+  shells: a("sticker-shells.webp", 520, 399),
+  jellyfish: a("sticker-jellyfish.webp", 350, 520),
+  starfish: a("sticker-starfish.webp", 520, 503),
+  wave: a("sticker-wave.webp", 520, 386),
+  bow: a("sticker-bow.webp", 398, 520),
 };
 
 // Photos Mana shared, cropped for polaroids. Alt text describes what is in

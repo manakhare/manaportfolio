@@ -115,6 +115,10 @@ export default function Book3D() {
   useFrame((three) => {
     const el = document.querySelector<HTMLElement>(".book");
     if (!el || !group.current || !hinge.current) return;
+    // Phones get a notepad drawn in HTML/CSS; the 3D book only suits the spread.
+    const notepad = document.documentElement.hasAttribute("data-single");
+    group.current.visible = !notepad;
+    if (notepad) return;
     const r = el.getBoundingClientRect();
     const pw = r.width / 2;
     const ph = r.height;
@@ -126,10 +130,10 @@ export default function Book3D() {
     const cx = r.left + r.width / 2 - vw / 2;
     const cy = vh / 2 - (r.top + r.height / 2);
 
-    // The front board: closed, swinging (driven by the book controller, in
-    // step with the HTML cover), or open flat.
+    // The front board follows the HTML cover (closed, knocking, swinging open)
+    // as driven by the book controller; flat once the book is open.
     const intro = document.documentElement.dataset.intro;
-    const angle = intro === "closed" ? Math.PI : intro === "opening" ? bookState.cover : 0;
+    const angle = intro === "closed" || intro === "opening" ? bookState.cover : 0;
 
     const T = THREE.MathUtils.clamp(pw * 0.028, 6, 15); // page block thickness
     const B = 4; // board thickness

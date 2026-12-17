@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Spread from "@/components/book/Spread";
+import { Doodle, Label, Lace, Scrap, Tag, Washi } from "@/components/book/Decor";
 import Sticker, { Polaroid } from "@/components/book/Sticker";
 import { art } from "@/lib/assets";
 import { profile } from "@/lib/content";
@@ -19,10 +20,17 @@ export default function HelloSpread() {
     <Spread
       id="hello"
       ld={homeLd()}
+      papers={["cream", "wash"]}
       left={
         <>
-          <div aria-hidden className="kraft absolute" style={{ left: "-2%", top: "-2%", width: u(52), height: u(22), clipPath: tornPolygon(3, { edges: "rb", jag: 3 }) }} />
-          <div aria-hidden className="grid-paper absolute" style={{ left: "6%", top: "6%", width: u(38), height: u(20), rotate: "-3deg", clipPath: tornPolygon(5, { jag: 2.4 }) }} />
+          <Scrap paper="stars" x="-3%" y="-2%" w={50} h={19} seed={3} edges="rb" jag={3} />
+          <Scrap paper="kraft" x="5%" y="3%" w={30} h={11} r={-4} seed={5} />
+          <Label x="9%" y="5.5%" r={-4} size={3.4}>
+            Hello!
+          </Label>
+          <Washi x="50%" y="4%" w={20} r={9} pattern="waves" tone="sea" />
+          <Doodle kind="sparkle" x="64%" y="24%" w={7} />
+          <Doodle kind="birds" x="58%" y="86%" w={9} />
           <Sticker {...art.yarrow} x="78%" y="1%" w={16} r={10} d={0.25}>
             <span className="tape" style={{ left: "10%", top: "62%", width: "80%", rotate: "-24deg", ["--tape" as string]: "#e8d6b8" }} />
           </Sticker>
@@ -64,8 +72,9 @@ export default function HelloSpread() {
       }
       right={
         <>
-          <div aria-hidden className="kraft absolute" style={{ right: "-2%", top: "-2%", width: u(46), height: u(30), clipPath: tornPolygon(11, { edges: "lb", jag: 3 }) }} />
-          <div aria-hidden className="grid-paper absolute" style={{ left: "8%", top: "7%", width: u(28), height: u(18), rotate: "2deg", clipPath: tornPolygon(13, { jag: 2.6 }) }} />
+          <Scrap paper="kraft" x="56%" y="-2%" w={48} h={30} seed={11} edges="lb" jag={3} />
+          <Scrap paper="grid" x="8%" y="6%" w={28} h={18} r={2} seed={13} />
+          <Doodle kind="sun" x="40%" y="4%" w={8} tone="#c9822f" />
 
           {/* Real me, stepping out of a torn photo. The cut-out is the same frame
               as the photo, so inside the tear they line up exactly. */}
@@ -86,13 +95,20 @@ export default function HelloSpread() {
           </figure>
 
           <Polaroid {...art.sunsetCliff} alt="Sunset over the sea with palm trees, seen from a cliff" x="57%" y="6%" w={37} r={6} d={0.35} caption="my favourite hour" tape="#bcd3ec" />
+          <Sticker {...art.bow} x="-2%" y="36%" w={13} r={-18} d={0.45} />
+          <Lace x="7%" y="75%" w={40} h={5} r={-2} />
           <Sticker {...art.rose} x="74%" y="56%" w={18} r={12} d={0.5} drift={6} />
           <Sticker {...art.stamp} x="75%" y="82%" w={14} r={-7} d={0.65} drift={7} />
+          <Sticker {...art.starfish} x="7%" y="82%" w={14} r={-12} d={0.7} />
+          <Sticker {...art.jellyfish} x="57%" y="58%" w={13} r={-8} d={0.6} drift={8} />
+          <Tag x="36%" y="86%" r={-4}>
+            beach days ♡
+          </Tag>
         </>
       }
       overlay={
         // Sketched me, sitting on the bottom edge of the book, legs over the side.
-        <Sticker x="33%" y="80.5%" w={13} d={0.8} drift={6.5} unit="1cqi">
+        <Sticker x="33%" y="80.5%" w={13} d={0.8} drift={6.5} unit="1cqi" className="sketch-me">
           <Image src={art.meSketchSitting.src} alt="" width={art.meSketchSitting.width} height={art.meSketchSitting.height} sizes="(max-width: 767px) 30vw, 12vw" className="waving" />
         </Sticker>
       }

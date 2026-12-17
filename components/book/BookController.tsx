@@ -6,22 +6,24 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { bookState } from "@/lib/book-state";
 import { liveSpreads, spreadIndex } from "@/lib/spreads";
 
-// Turns the server-rendered HTML pages like a real book.
+// Turns the server-rendered HTML pages like a real scrapbook.
 //
-// Every spread is its own route, so a page turn is a navigation. Just before
-// the new spread is painted we lay copies of the old pages over it: the old
-// left page stays put while a leaf lifts from the right, carrying the old
-// right page on its front and the new left page on its back, and swings over
-// the spine in CSS 3D (same camera as the WebGL book). When it lands the
-// copies go and the real new spread is underneath. Text stays real HTML the
-// whole time.
+// Wide screens: an open book. Every spread is its own route, so a page turn is
+// a navigation; just before the new spread is painted we lay copies of the old
+// pages over it and swing a leaf over the spine in CSS 3D (same camera as the
+// WebGL book underneath).
 //
-// On phones you look at one page of the open book; moving to the facing page
-// slides the book across, and the real turn happens between spreads.
+// Phones and tall screens: a top-bound notepad showing one page at a time.
+// Pages flip up over the rings; crossing into the next spread is a route
+// change, flipping within a spread is not.
+//
+// On the home page the book starts closed on the sand and knocks its cover now
+// and then until it's tapped (or a key, scroll or swipe asks for a page).
 
 const INTRO_MS = 1700;
+const NOTE_INTRO_MS = 1000;
 const TURN_MS = 1050;
-const SLIDE_MS = 480;
+const FLIP_MS = 720;
 const SINGLE_QUERY = "(max-width: 767px), (max-aspect-ratio: 9/10)";
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -56,6 +58,7 @@ const div = (className: string) => {
   d.className = className;
   return d;
 };
+const toSpine = (deg: number, a: number) => `linear-gradient(${deg}deg, rgba(45,28,12,${a}), rgba(45,28,12,0) 65%)`;
 
 type Snapshot = { left: HTMLElement; right: HTMLElement };
 
@@ -70,32 +73,40 @@ export default function BookController() {
     path: null as string | null,
     snapshot: null as Snapshot | null,
     pendingSide: null as number | null,
-    startIntro: null as null | (() => void),
+    peek: 0, // current cover lift while closed, degrees
+    open: null as null | (() => void),
   });
   const [side, setSide] = useState(0);
   const index = spreadIndex(pathname);
 
+  const html = () => document.documentElement;
   const book = () => document.querySelector<HTMLElement>(".book");
-  const pw = () => (book()?.offsetWidth ?? 0) / 2;
-  const restX = (s: number) => (st.current.single ? pw() * (0.5 - s) : 0);
-  const place = (x: number) => {
-    const b = book();
-    if (b) b.style.translate = `${x}px 0`;
-  };
+  const layer = () => document.querySelector<HTMLElement>(".turn-layer");
   const publish = (s: number) => {
     st.current.side = s;
     setSide(s);
-    document.documentElement.dataset.side = String(s);
+    html().dataset.side = String(s);
   };
   const introActive = () => {
-    const v = document.documentElement.dataset.intro;
+    const v = html().dataset.intro;
     return v === "closed" || v === "opening";
   };
-  const takeSnapshot = () => {
+  const realPages = () => {
     const spread = book()?.querySelector(".spread");
-    const l = spread?.querySelector(".page-left");
-    const r = spread?.querySelector(".page-right");
-    st.current.snapshot = l && r ? { left: copyPage(l, "is-old"), right: copyPage(r, "is-old") } : null;
+    return { left: spread?.querySelector(".page-left") ?? null, right: spread?.querySelector(".page-right") ?? null };
+  };
+  const takeSnapshot = () => {
+    const { left, right } = realPages();
+    st.current.snapshot = left && right ? { left: copyPage(left, "is-old"), right: copyPage(right, "is-old") } : null;
+  };
+  const clearIntroStyles = () => {
+    const b = book();
+    if (!b) return;
+    b.style.translate = "";
+    b.querySelectorAll<HTMLElement>(".spread .page-left, .cover-leaf").forEach((el) => {
+      el.style.removeProperty("transform");
+      el.style.removeProperty("opacity");
+    });
   };
   const prefetchNeighbours = useCallback(
     (i: number) => {
@@ -104,118 +115,186 @@ export default function BookController() {
     [router],
   );
 
-  const slideTo = async (s: number) => {
-    const from = restX(st.current.side);
-    const to = restX(s);
-    publish(s);
-    if (st.current.reduced || !st.current.single) return place(to);
+  // ---- Notepad flip: one leaf over the top binding ----
+  // up: the page on the leaf lifts away (forward). down: it comes down (back).
+  const notepadFlip = (up: boolean, leafPage: HTMLElement, underPage?: HTMLElement) =>
+    new Promise<void>((resolve) => {
+      const l = layer();
+      if (!l) return resolve();
+      l.replaceChildren();
+      html().dataset.turning = "";
+      if (underPage) {
+        const under = div("turn-under");
+        under.style.left = "0";
+        under.append(underPage);
+        l.append(under);
+      }
+      const leaf = div("turn-leaf");
+      leaf.style.left = "0";
+      leaf.style.transformOrigin = "center top";
+      const front = div("turn-face front");
+      const shade = div("turn-shade");
+      shade.style.background = "linear-gradient(0deg, rgba(45,28,12,0.5), rgba(45,28,12,0) 70%)";
+      front.append(leafPage, shade);
+      const back = div("turn-face back");
+      back.style.transform = "rotateX(180deg)";
+      back.style.borderRadius = "4px 4px 8px 8px";
+      back.style.background = "#efe6d3";
+      leaf.append(front, back);
+      l.append(leaf);
+      const done = () => {
+        l.replaceChildren();
+        delete html().dataset.turning;
+        resolve();
+      };
+      if (st.current.reduced) {
+        leaf.style.transform = "translateZ(5px)";
+        void animate(240, (e) => (leaf.style.opacity = String(up ? 1 - e : e))).then(done);
+        return;
+      }
+      void animate(FLIP_MS, (e) => {
+        const p = up ? e : 1 - e;
+        const a = 172 * p;
+        leaf.style.transform = `translateZ(5px) rotateX(${a}deg)`;
+        leaf.style.opacity = p > 0.72 ? String(Math.max(0, 1 - (p - 0.72) / 0.28)) : "1";
+        shade.style.opacity = String(Math.sin((a * Math.PI) / 180) * 0.8);
+      }).then(done);
+    });
+
+  const flipWithin = async (s: number) => {
+    const { left, right } = realPages();
+    if (!left || !right || s === st.current.side) return;
     st.current.busy = true;
-    await animate(SLIDE_MS, (e) => place(from + (to - from) * e));
+    if (s === 1) {
+      const leaf = copyPage(left, "is-old");
+      publish(1);
+      await notepadFlip(true, leaf);
+    } else {
+      const under = copyPage(right, "is-old");
+      const leaf = copyPage(left, "is-old");
+      publish(0);
+      await notepadFlip(false, leaf, under);
+    }
     st.current.busy = false;
   };
 
-  // ---- Layout mode (one page or two) ----
+  // ---- Layout mode (book or notepad) ----
   useEffect(() => {
     const mq = matchMedia(SINGLE_QUERY);
     st.current.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    html().dataset.ready = "";
     const apply = () => {
       st.current.single = mq.matches;
-      document.documentElement.toggleAttribute("data-single", mq.matches);
-      if (!st.current.busy && !introActive()) place(restX(st.current.side));
+      html().toggleAttribute("data-single", mq.matches);
     };
     apply();
     mq.addEventListener("change", apply);
-    window.addEventListener("resize", apply);
-    return () => {
-      mq.removeEventListener("change", apply);
-      window.removeEventListener("resize", apply);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // ---- The cover (first visit to / only; the inline script decides) ----
+  // ---- The closed book: knock-knock, then open when asked ----
   useEffect(() => {
-    const html = document.documentElement;
-    if (html.dataset.intro !== "closed") {
-      html.dataset.side = "0"; // side state already starts at 0
-      place(restX(0));
+    const h = html();
+    if (h.dataset.intro !== "closed") {
+      h.dataset.side = "0"; // side state already starts at 0
       takeSnapshot();
       return;
     }
-    const kicks = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-    const start = async () => {
-      kicks.forEach((k) => window.removeEventListener(k, start));
-      if (html.dataset.intro !== "closed") {
-        // Already opened (the inline script's safety timer): just settle.
-        if (!st.current.busy && !st.current.snapshot) {
-          publish(st.current.side);
-          place(restX(st.current.side));
-          takeSnapshot();
-        }
-        return;
+    const b = book();
+    const leftPage = () => b?.querySelector<HTMLElement>(".spread .page-left");
+    const leaf = b?.querySelector<HTMLElement>(".cover-leaf");
+
+    const setCover = (lift: number) => {
+      st.current.peek = lift;
+      if (!leaf) return;
+      if (st.current.single) {
+        leaf.style.transform = `translateZ(3px) rotateX(${lift}deg)`;
+      } else {
+        const a = 180 - lift;
+        leaf.style.transform = `rotateY(${a}deg) translateZ(calc(-1 * var(--tb)))`;
+        const lp = leftPage();
+        if (lp) lp.style.transform = `translateZ(1px) rotateY(${a}deg)`;
+        bookState.cover = (a * Math.PI) / 180;
       }
-      html.dataset.intro = "opening";
+    };
+
+    // The cover lifts a little, twice, every few seconds: "open me".
+    let raf = 0;
+    const t0 = performance.now();
+    const peek = (now: number) => {
+      if (h.dataset.intro !== "closed") return;
+      raf = requestAnimationFrame(peek);
+      const t = (now - t0) / 1000 - 1.4;
+      if (t < 0 || st.current.reduced) return;
+      const ph = t % 3.6;
+      const k = ph < 0.42 ? Math.sin((Math.PI * ph) / 0.42) : ph > 0.5 && ph < 0.86 ? 0.55 * Math.sin((Math.PI * (ph - 0.5)) / 0.36) : 0;
+      setCover((st.current.single ? 11 : 13) * k);
+    };
+    raf = requestAnimationFrame(peek);
+
+    const open = async () => {
+      if (h.dataset.intro !== "closed") return;
+      cancelAnimationFrame(raf);
+      h.dataset.intro = "opening";
       st.current.busy = true;
-      const b = book();
-      const left = b?.querySelector<HTMLElement>(".spread .page-left");
-      const leaf = b?.querySelector<HTMLElement>(".cover-leaf");
-      const from = -pw() / 2;
-      await animate(INTRO_MS, (e) => {
-        const a = 180 * (1 - e);
-        if (left) left.style.transform = `translateZ(1px) rotateY(${a}deg)`;
-        if (leaf) leaf.style.transform = `rotateY(${a}deg) translateZ(calc(-1 * var(--tb)))`;
-        place(from + (restX(0) - from) * e);
-        bookState.cover = Math.PI * (1 - e);
-      });
-      left?.style.removeProperty("transform");
-      leaf?.style.removeProperty("transform");
+      const from = st.current.peek;
+      if (st.current.single) {
+        await animate(st.current.reduced ? 200 : NOTE_INTRO_MS, (e) => {
+          if (!leaf) return;
+          leaf.style.transform = `translateZ(3px) rotateX(${from + (180 - from) * e}deg)`;
+          leaf.style.opacity = e > 0.6 ? String(1 - (e - 0.6) / 0.4) : "1";
+        });
+      } else {
+        const shift = -(b?.offsetWidth ?? 0) / 4;
+        await animate(st.current.reduced ? 200 : INTRO_MS, (e) => {
+          setCover(from + (180 - from) * e);
+          if (b) b.style.translate = `${shift * (1 - e)}px 0`;
+        });
+      }
+      clearIntroStyles();
       bookState.cover = 0;
-      html.dataset.intro = "open";
-      try {
-        sessionStorage.setItem("mk-opened", "1");
-      } catch {}
+      h.dataset.intro = "open";
       st.current.busy = false;
       publish(0);
-      place(restX(0));
       takeSnapshot();
     };
-    st.current.startIntro = start;
-    const timer = window.setTimeout(start, 650);
-    kicks.forEach((k) => window.addEventListener(k, start, { passive: true }));
+    st.current.open = open;
+    const hit = b?.querySelector<HTMLElement>(".cover-hit");
+    hit?.addEventListener("click", open);
     return () => {
-      clearTimeout(timer);
-      kicks.forEach((k) => window.removeEventListener(k, start));
+      cancelAnimationFrame(raf);
+      hit?.removeEventListener("click", open);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ---- Page turns: runs on every route change, before the browser paints ----
+  // ---- Route changes: turn (book) or flip (notepad) before the browser paints ----
   useLayoutEffect(() => {
     const prev = st.current.path;
     st.current.path = pathname;
     prefetchNeighbours(spreadIndex(pathname));
     if (prev === null || prev === pathname) return;
 
-    const html = document.documentElement;
+    const h = html();
     const from = spreadIndex(prev);
     const to = spreadIndex(pathname);
     const landSide = st.current.pendingSide ?? (to < from ? 1 : 0);
+    const oldSide = st.current.side;
     st.current.pendingSide = null;
     const b = book();
     const spread = b?.querySelector<HTMLElement>(".spread");
-    const layer = b?.querySelector<HTMLElement>(".turn-layer");
+    const l = layer();
     const snap = st.current.snapshot;
     st.current.snapshot = null;
 
-    // Navigated mid-intro (say, a header link): just open the book.
+    // Navigated while the book was closed (say, a header link): just open it.
     if (introActive()) {
-      html.dataset.intro = "open";
+      h.dataset.intro = "open";
       bookState.cover = 0;
-      b?.querySelectorAll<HTMLElement>(".page-left, .cover-leaf").forEach((el) => el.style.removeProperty("transform"));
+      clearIntroStyles();
     }
-    if (!b || !spread || !layer || !snap || from < 0 || to < 0) {
+    if (!b || !spread || !l || !snap || from < 0 || to < 0) {
       publish(landSide);
-      place(restX(landSide));
       st.current.busy = false;
       takeSnapshot();
       return;
@@ -225,16 +304,27 @@ export default function BookController() {
     const newLeft = spread.querySelector(".page-left")!;
     const newRight = spread.querySelector(".page-right")!;
     st.current.busy = true;
-    html.dataset.turning = "";
-    layer.replaceChildren();
-
-    const finish = async () => {
-      layer.replaceChildren();
-      delete html.dataset.turning;
+    const finish = () => {
       takeSnapshot();
-      if (landSide !== st.current.side) await slideTo(landSide);
-      else place(restX(landSide));
       st.current.busy = false;
+    };
+
+    if (st.current.single) {
+      const oldVisible = oldSide === 1 ? snap.right : snap.left;
+      const newVisible = landSide === 1 ? newRight : newLeft;
+      publish(landSide);
+      if (dir > 0) void notepadFlip(true, oldVisible).then(finish);
+      else void notepadFlip(false, copyPage(newVisible, "is-new"), oldVisible).then(finish);
+      return;
+    }
+
+    h.dataset.turning = "";
+    l.replaceChildren();
+    publish(landSide);
+    const done = () => {
+      l.replaceChildren();
+      delete h.dataset.turning;
+      finish();
     };
 
     // Reduced motion: a quick cross-fade instead of a turn.
@@ -242,8 +332,8 @@ export default function BookController() {
       const fade = div("turn-under");
       fade.style.cssText = "left:0;width:100%;display:grid;grid-template-columns:1fr 1fr";
       fade.append(snap.left, snap.right);
-      layer.append(fade);
-      void animate(260, (e) => (fade.style.opacity = String(1 - e))).then(finish);
+      l.append(fade);
+      void animate(260, (e) => (fade.style.opacity = String(1 - e))).then(done);
       return;
     }
 
@@ -255,7 +345,6 @@ export default function BookController() {
     const shadeBack = div("turn-shade");
     const castNear = div("turn-cast"); // on the page being revealed
     const castFar = div("turn-cast"); // on the page about to be covered
-    const toSpine = (deg: number, a: number) => `linear-gradient(${deg}deg, rgba(45,28,12,${a}), rgba(45,28,12,0) 65%)`;
 
     if (dir > 0) {
       under.style.left = "0";
@@ -288,7 +377,7 @@ export default function BookController() {
     front.append(shadeFront);
     back.append(shadeBack);
     leaf.append(front, back);
-    layer.append(under, castNear, castFar, leaf);
+    l.append(under, castNear, castFar, leaf);
     const sign = dir > 0 ? -1 : 1;
     leaf.style.transform = "translateZ(2px) rotateY(0deg)";
 
@@ -300,19 +389,21 @@ export default function BookController() {
       shadeBack.style.opacity = String(s * 0.75);
       castNear.style.opacity = String(a < 90 ? s * 0.8 : 0);
       castFar.style.opacity = String(a >= 90 ? s * 0.8 : 0);
-    }).then(finish);
+    }).then(done);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  // ---- Asking for a turn ----
+  // ---- Asking for a page ----
   const go = useCallback(
     (dir: 1 | -1) => {
-      const html = document.documentElement;
-      if (html.dataset.intro === "closed") return st.current.startIntro?.();
+      if (html().dataset.intro === "closed") {
+        if (dir > 0) st.current.open?.();
+        return;
+      }
       if (st.current.busy || introActive()) return;
       if (st.current.single) {
-        if (dir > 0 && st.current.side === 0) return void slideTo(1);
-        if (dir < 0 && st.current.side === 1) return void slideTo(0);
+        if (dir > 0 && st.current.side === 0) return void flipWithin(1);
+        if (dir < 0 && st.current.side === 1) return void flipWithin(0);
       }
       const target = liveSpreads[spreadIndex(st.current.path ?? "/") + dir];
       if (!target) return;
@@ -334,11 +425,11 @@ export default function BookController() {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable='true'], details[open]")) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
-      else if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === "ArrowDown") go(1);
+      else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "ArrowUp") go(-1);
     };
 
-    // One turn per wheel gesture: trackpads keep sending inertia events, so a
+    // One page per wheel gesture: trackpads keep sending inertia events, so a
     // turn also waits for a short pause in the wheel stream.
     let acc = 0;
     let last = 0;
@@ -365,9 +456,10 @@ export default function BookController() {
       }
     };
 
+    // Swipe left or up for the next page; right or down to go back.
     let sx = 0;
     let sy = 0;
-    let st0 = 0;
+    let t0 = 0;
     let tracking = false;
     const area = document.querySelector<HTMLElement>(".scroller");
     const onDown = (e: PointerEvent) => {
@@ -375,30 +467,34 @@ export default function BookController() {
       tracking = true;
       sx = e.clientX;
       sy = e.clientY;
-      st0 = performance.now();
+      t0 = performance.now();
     };
     const onUp = (e: PointerEvent) => {
       if (!tracking) return;
       tracking = false;
       const dx = e.clientX - sx;
       const dy = e.clientY - sy;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && performance.now() - st0 < 900) go(dx < 0 ? 1 : -1);
+      if (performance.now() - t0 > 900) return;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1);
+      else if (st.current.single && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.2) go(dy < 0 ? 1 : -1);
     };
+    const onCancel = () => (tracking = false);
 
     window.addEventListener("keydown", onKey);
     window.addEventListener("wheel", onWheel, { passive: true });
     area?.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", () => (tracking = false));
+    window.addEventListener("pointercancel", onCancel);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", onWheel);
       area?.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
     };
   }, [go]);
 
-  // ---- One-page mode: a bottom bar instead of corners and tabs ----
+  // ---- Notepad mode: a bottom bar instead of corners and tabs ----
   const total = liveSpreads.length * 2;
   const pageNo = Math.max(0, index) * 2 + side + 1;
   const atStart = index <= 0 && side === 0;
@@ -428,7 +524,7 @@ export default function BookController() {
                 onClick={(e) => {
                   st.current.pendingSide = 0;
                   (e.currentTarget.closest("details") as HTMLDetailsElement).open = false;
-                  if (s.path === pathname) void slideTo(0);
+                  if (s.path === pathname && st.current.side === 1 && !st.current.busy) void flipWithin(0);
                 }}
               >
                 <span className="h-3 w-3 rounded-full" style={{ background: s.ribbon }} aria-hidden />
