@@ -16,15 +16,6 @@
   --rust: #8a3b23;
   --spring: cubic-bezier(0.2, 1.45, 0.4, 1);
 
-  /* Legacy tokens, still used by /shortcut and the case studies until their paper restyle. */
-  --night: #050b09;
-  --glow: #d9ec6f;
-  --glow-soft: rgba(217, 236, 111, 0.35);
-  --parchment: #eadcbc;
-  --parchment-deep: #d8c49a;
-  --ink: #2a1f14;
-  --mist: #c9d8cf;
-
   /* ---- Book fit ----
      The spread is contain-fit between the top bar and the bottom hint. Page
      aspect (--pa = width / height) widens on wide, short windows so the book
@@ -85,12 +76,6 @@
   --color-kraft: var(--kraft);
   --color-peach: var(--peach);
   --color-rust: var(--rust);
-  --color-night: var(--night);
-  --color-glow: var(--glow);
-  --color-parchment: var(--parchment);
-  --color-parchment-deep: var(--parchment-deep);
-  --color-ink: var(--ink);
-  --color-mist: var(--mist);
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
   --font-hand: var(--font-caveat);
@@ -291,13 +276,6 @@ html[data-turning] .spread-overlay {
 
 /* ---------- Scrapbook bits ---------- */
 
-.grid-paper {
-  background-color: #fbf8f1;
-  background-image:
-    linear-gradient(rgba(120, 140, 170, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120, 140, 170, 0.22) 1px, transparent 1px);
-  background-size: 11px 11px;
-}
 .kraft {
   background: linear-gradient(160deg, #d2b289, var(--kraft));
 }
@@ -974,22 +952,25 @@ html[data-turning] .corners {
   }
 }
 
-/* ---------- Legacy surfaces (/shortcut and case studies, until their restyle) ---------- */
+/* ---------- Plain reading pages (/shortcut and case studies) ---------- */
 
-.parchment {
-  color: var(--ink);
-  background: linear-gradient(135deg, var(--parchment), var(--parchment-deep));
-  border: 1px solid rgba(90, 60, 25, 0.55);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+.sand-page {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 238, 0.7), transparent 60%),
+    linear-gradient(180deg, #ecd9b3, var(--sand) 40%, #e2c99c);
 }
-.glass {
-  background: rgba(5, 14, 11, 0.55);
-  border: 1px solid rgba(217, 236, 111, 0.18);
-  backdrop-filter: blur(8px);
+.paper-card {
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--paper-edge), 0 10px 24px rgba(90, 64, 30, 0.16);
 }
-.glow-text {
-  color: var(--glow);
-  text-shadow: 0 0 18px var(--glow-soft), 0 0 2px rgba(0, 0, 0, 0.8);
+.link-ink {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(31, 42, 68, 0.35);
+}
+.link-ink:hover {
+  text-decoration-color: currentColor;
 }
 
 /* ======================================================================

@@ -1,4 +1,4 @@
-// Rough device tier so phones and low-power laptops get a lighter world.
+// Rough device tier so phones and low-power laptops render the beach lighter.
 export type Tier = "high" | "low";
 
 export function detectTier(): Tier {
@@ -10,11 +10,11 @@ export function detectTier(): Tier {
 }
 
 export const tierSettings = {
-  high: { dpr: [1, 1.75] as [number, number], fireflies: 520, trees: 1, leaves: true },
-  low: { dpr: [1, 1.25] as [number, number], fireflies: 200, trees: 0.6, leaves: true },
+  high: { dpr: [1, 1.75] as [number, number] },
+  low: { dpr: [1, 1.25] as [number, number] },
 };
 
-// Deterministic random so the forest looks the same on every visit.
+// Deterministic random so torn edges look the same on every visit.
 export function seeded(seed: number) {
   let s = seed >>> 0;
   return () => {

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return p ? pageMeta({ title: `${p.title}: case study`, description: p.summary, path: `/case-studies/${p.slug}` }) : {};
 }
 
-// The full tale for one project, readable without the 3D world.
+// The full case study for one project, readable without the 3D book.
 export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = getProject((await params).slug);
   if (!p) notFound();
@@ -23,20 +23,20 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     { h: "How it fits together", body: [p.architecture] },
   ];
   return (
-    <div className="min-h-screen bg-night px-3 py-6 sm:px-6 sm:py-12">
-      <article className="parchment mx-auto max-w-3xl rounded-lg p-6 sm:p-12">
+    <div className="sand-page min-h-screen px-3 py-6 sm:px-6 sm:py-12">
+      <article className="paper-card mx-auto max-w-3xl p-6 sm:p-12">
         <JsonLd data={projectLd(p, `/case-studies/${p.slug}`)} />
         <div className="flex flex-wrap gap-4 text-sm">
-          <Link href="/" className="underline">← Back to the scrapbook</Link>
-          <Link href="/shortcut#work" className="underline">All work</Link>
+          <Link href="/" className="link-ink">← Back to the scrapbook</Link>
+          <Link href="/shortcut#work" className="link-ink">All work</Link>
         </div>
-        <p className="mt-6 text-xs uppercase tracking-[0.3em] opacity-70">{p.category} · {p.year} · {p.role.join(", ")}</p>
-        <h1 className="mt-1 font-display text-4xl sm:text-5xl">{p.title}</h1>
-        <p className="mt-2 text-xl italic">{p.tagline}</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-rust">{p.category} · {p.year} · {p.role.join(", ")}</p>
+        <h1 className="mt-1 font-display text-4xl font-bold sm:text-5xl">{p.title}</h1>
+        <p className="mt-2 font-display text-xl italic">{p.tagline}</p>
         <p className="mt-6 text-lg leading-relaxed">{p.summary}</p>
         {sections.map((s) => (
           <section key={s.h} className="mt-8">
-            <h2 className="font-display text-2xl">{s.h}</h2>
+            <h2 className="font-display text-2xl font-semibold">{s.h}</h2>
             {s.body.map((para) => (
               <p key={para} className="mt-2 text-lg leading-relaxed">{para}</p>
             ))}
@@ -44,7 +44,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         ))}
         {p.decisions.length > 0 && (
           <section className="mt-8">
-            <h2 className="font-display text-2xl">Choices & why</h2>
+            <h2 className="font-display text-2xl font-semibold">Choices & why</h2>
             <ul className="mt-2 space-y-3 text-lg">
               {p.decisions.map((d) => (
                 <li key={d.choice}><strong>{d.choice}.</strong> {d.why}</li>

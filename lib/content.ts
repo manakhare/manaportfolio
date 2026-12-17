@@ -64,7 +64,7 @@ export const profile = {
   },
 };
 
-// Shown as growth rings inside the hollow tree (first = innermost, earliest).
+// Career history, earliest first (Journey spread, llms-full.txt).
 export const history = [
   {
     year: "2019–23",
