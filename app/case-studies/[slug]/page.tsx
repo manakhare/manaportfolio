@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import JsonLd from "@/components/seo/JsonLd";
 import { getProject, projects } from "@/lib/content";
+import { pageMeta, projectLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -9,7 +11,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = getProject((await params).slug);
-  return p ? { title: `${p.title}: case study`, description: p.summary } : {};
+  return p ? pageMeta({ title: `${p.title}: case study`, description: p.summary, path: `/case-studies/${p.slug}` }) : {};
 }
 
 // The full tale for one project, readable without the 3D world.
@@ -23,9 +25,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   return (
     <div className="min-h-screen bg-night px-3 py-6 sm:px-6 sm:py-12">
       <article className="parchment mx-auto max-w-3xl rounded-lg p-6 sm:p-12">
+        <JsonLd data={projectLd(p, `/case-studies/${p.slug}`)} />
         <div className="flex flex-wrap gap-4 text-sm">
-          <Link href={`/falls/${p.slug}`} className="underline">← Back to the falls</Link>
-          <Link href="/shortcut" className="underline">All work</Link>
+          <Link href="/" className="underline">← Back to the scrapbook</Link>
+          <Link href="/shortcut#work" className="underline">All work</Link>
         </div>
         <p className="mt-6 text-xs uppercase tracking-[0.3em] opacity-70">{p.category} · {p.year} · {p.role.join(", ")}</p>
         <h1 className="mt-1 font-display text-4xl sm:text-5xl">{p.title}</h1>

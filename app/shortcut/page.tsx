@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { history, profile, projects } from "@/lib/content";
+import JsonLd from "@/components/seo/JsonLd";
+import { faq, history, profile, projects } from "@/lib/content";
+import { faqLd, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "The Shortcut", description: `Everything about ${profile.name} on one page.` };
+export const metadata = pageMeta({ title: "Everything on one page", description: `${profile.summary} Work, skills, experience and quick answers on one page.`, path: "/shortcut" });
 
 // The "shortcut" path: the same content, readable in about a minute, no 3D required.
 export default function ShortcutPage() {
@@ -13,7 +14,7 @@ export default function ShortcutPage() {
         <div className="flex gap-4">
           <a href={profile.resume} className="hover:text-glow">Resume</a>
           <a href={`mailto:${profile.email}`} className="hover:text-glow">Contact</a>
-          <Link href="/forest" className="text-glow hover:underline">Take the long way →</Link>
+          <Link href="/" className="text-glow hover:underline">Open the scrapbook →</Link>
         </div>
       </nav>
 
@@ -21,8 +22,22 @@ export default function ShortcutPage() {
         <p className="text-sm uppercase tracking-[0.3em] text-glow">{profile.disciplines.join(" · ")}</p>
         <h1 className="mt-3 font-display text-5xl text-parchment sm:text-7xl">{profile.name}</h1>
         <p className="mt-2 text-2xl text-mist">{profile.role}</p>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist/85">{profile.intro}</p>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist/85">{profile.summary}</p>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist/85">{profile.intro}</p>
       </header>
+
+      <JsonLd data={faqLd()} />
+      <section aria-labelledby="answers" className="mx-auto mt-16 max-w-5xl">
+        <h2 id="answers" className="font-display text-3xl text-parchment">Quick answers</h2>
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+          {faq.map(({ q, a }) => (
+            <div key={q} className="parchment rounded-lg p-5">
+              <dt className="font-display text-xl">{q}</dt>
+              <dd className="mt-1 leading-relaxed">{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section aria-labelledby="work" className="mx-auto mt-16 max-w-5xl">
         <h2 id="work" className="font-display text-3xl text-parchment">Selected work</h2>

@@ -1,5 +1,13 @@
-// All portfolio content lives here so both the journey and the shortcut page
-// read from one source. Anything marked TODO is waiting for real details.
+// All portfolio content lives here: the scrapbook, the shortcut page, the SEO
+// metadata, the JSON-LD and /llms.txt all read from this one source.
+// Anything marked TODO is waiting for real details.
+
+// TODO: replace with the real domain once it's bought; canonical URLs, the
+// sitemap and Open Graph images are all built from it.
+export const site = {
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://manakhare.com",
+  locale: "en_IN",
+};
 
 export type ProjectCategory = "Product" | "Concept" | "3D" | "Full-stack";
 
@@ -27,22 +35,20 @@ export const profile = {
   role: "Creative Developer",
   location: "Bengaluru, India",
   disciplines: ["Design", "Product", "Full-stack", "Deployment"],
+  // One answer-first sentence: used as the meta description and the first line
+  // answer engines and LLMs see.
+  summary:
+    "Mana Khare is a creative developer in Bengaluru, India, who takes products from the first question to the thing that ships: product thinking, design, full-stack code and deployment.",
   intro:
-    "I design, plan, build and ship, usually all on my own. Engineer by trade, product thinker by habit, and a fantasy reader who likes giving simple websites a new twist.",
+    "I design, plan, build and ship, usually all on my own. Engineer by trade, product thinker by habit, happiest with my feet in the sand.",
   bio: [
-    "Welcome to my corner of the woods. I'm Mana, a creative developer who carries an idea the whole way: from the first question and the product thinking, through design and full-stack code, to the moment it goes live.",
+    "I'm Mana, a creative developer who carries an idea the whole way: from the first question and the product thinking, through design and full-stack code, to the moment it goes live.",
     "I've spent three years building production software, most recently at Lucio AI. There I led an AI-powered Microsoft Word add-in that cut 400-page legal reviews from 11 minutes to 12 seconds, built role-based access across the stack, and shaped a design system from the ground up.",
-    "I read a lot of fantasy, and it shows. I like building things that feel like somewhere you've wandered into, not just something you scroll past.",
+    "Off the clock I'm usually near the sea, reading, or collecting small things for a scrapbook, which is more or less what this site is.",
   ],
-  // The short welcome carved into the hollow's wall (the full bio is one click away).
-  wall: {
-    heading: "Welcome, wanderer",
-    lines: [
-      "I am Mana, a creative developer who carries an idea the whole way:",
-      "from the first question, through product and design, to code that goes live.",
-      "At Lucio AI I led an AI add-in that cut 400-page legal reviews from 11 minutes to 12 seconds.",
-      "I read fantasy, and it shows. I build places you wander into, not pages you scroll past.",
-    ],
+  // Short lines for the hand-written notes in the scrapbook.
+  notes: {
+    currently: "currently: building my own products, one page at a time",
   },
   email: "manakhare5@gmail.com",
   resume: "/resume.pdf",
@@ -85,6 +91,25 @@ export const history = [
     year: "Now",
     title: "Creative developer",
     detail: "Designing, building and shipping my own products, from 3D sites to SmartCook, an AI kitchen OS.",
+  },
+];
+
+// "Quick answers": short, factual Q&A shown on the site and published as
+// FAQPage structured data for answer engines. TODO: add availability once decided.
+export const faq: { q: string; a: string }[] = [
+  { q: "Who is Mana Khare?", a: profile.summary },
+  {
+    q: "What does Mana build?",
+    a: "Products end to end: web apps, AI tools and interactive 3D websites. At Lucio AI she led an AI-powered Word add-in that cut 400-page legal reviews from 11 minutes to 12 seconds, and she recently designed SmartCook, an AI kitchen OS for Indian households.",
+  },
+  {
+    q: "What is Mana's tech stack?",
+    a: `Frontend: ${profile.skills.Frontend.join(", ")}. Backend: ${profile.skills.Backend.join(", ")}. AI: ${profile.skills["AI & tooling"].join(", ")}. Shipping: ${profile.skills["Cloud & shipping"].join(", ")}.`,
+  },
+  { q: "Where is Mana based?", a: `${profile.location}.` },
+  {
+    q: "How can I contact Mana?",
+    a: `Email ${profile.email}. Her resume is at ${site.url}${profile.resume}.`,
   },
 ];
 
