@@ -37,7 +37,7 @@ export default function JourneySpread() {
       left={
         <>
           <Scrap paper="stars" x="74%" y="-2%" w={32} h={170} seed={17} edges="l" jag={5} />
-          <Label x="52%" y="7%" r={-5} tone="cream">
+          <Label x="52%" y="7%" r={-5} tone="cream" n={{ y: "0.5%" }}>
             Bon voyage
           </Label>
           <div className="page-inner">
@@ -49,7 +49,7 @@ export default function JourneySpread() {
               <Tickets from={0} to={3} />
             </div>
           </div>
-          <Sticker {...art.stamp} x="80%" y="86%" w={12} r={8} d={0.4} />
+          <Sticker {...art.stamp} x="80%" y="86%" w={12} r={8} d={0.4} n={{ hide: true }} />
         </>
       }
       right={
@@ -57,12 +57,12 @@ export default function JourneySpread() {
           <div className="page-inner">
             <Tickets from={3} to={history.length} />
           </div>
-          <Lace x="4%" y="50%" w={92} h={4.5} r={-1} />
-          <Washi x="38%" y="54%" w={18} r={-12} pattern="dots" tone="lilac" />
-          <Polaroid {...photos.palms} x="8%" y="54%" w={36} r={-5} d={0.35} caption="always near the sea" />
-          <Sticker {...art.lighthouse} x="80%" y="40%" w={18} r={6} d={0.6} />
+          <Lace x="4%" y="50%" w={92} h={4.5} r={-1} n={{ y: "61%" }} />
+          <Washi x="38%" y="54%" w={18} r={-12} pattern="dots" tone="lilac" n={{ y: "65%" }} />
+          <Polaroid {...photos.palms} x="8%" y="54%" w={36} r={-5} d={0.35} caption="always near the sea" n={{ y: "65%" }} />
+          <Sticker {...art.lighthouse} x="85%" y="45%" w={14} r={6} d={0.6} n={{ hide: true }} />
           <Sticker {...art.wave} x="74%" y="78%" w={22} r={-4} d={0.7} drift={7} />
-          <Polaroid {...photos.dusk} x="52%" y="58%" w={34} r={6} d={0.5} caption="dusk, again" tape="#bcd3ec" />
+          <Polaroid {...photos.dusk} x="52%" y="58%" w={34} r={6} d={0.5} caption="dusk, again" tape="#bcd3ec" n={{ y: "68%" }} />
         </>
       }
     />

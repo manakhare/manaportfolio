@@ -75,6 +75,7 @@ export default function BookController() {
     pendingSide: null as number | null,
     peek: 0, // current cover lift while closed, degrees
     open: null as null | (() => void),
+    close: null as null | (() => void),
   });
   const [side, setSide] = useState(0);
   const index = spreadIndex(pathname);
@@ -192,14 +193,9 @@ export default function BookController() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // ---- The closed book: knock-knock, then open when asked ----
+  // ---- The closed book: knock-knock, open when asked, close from Hello ----
   useEffect(() => {
     const h = html();
-    if (h.dataset.intro !== "closed") {
-      h.dataset.side = "0"; // side state already starts at 0
-      takeSnapshot();
-      return;
-    }
     const b = book();
     const leftPage = () => b?.querySelector<HTMLElement>(".spread .page-left");
     const leaf = b?.querySelector<HTMLElement>(".cover-leaf");
@@ -220,7 +216,7 @@ export default function BookController() {
 
     // The cover lifts a little, twice, every few seconds: "open me".
     let raf = 0;
-    const t0 = performance.now();
+    let t0 = 0;
     const peek = (now: number) => {
       if (h.dataset.intro !== "closed") return;
       raf = requestAnimationFrame(peek);
@@ -230,7 +226,11 @@ export default function BookController() {
       const k = ph < 0.42 ? Math.sin((Math.PI * ph) / 0.42) : ph > 0.5 && ph < 0.86 ? 0.55 * Math.sin((Math.PI * (ph - 0.5)) / 0.36) : 0;
       setCover((st.current.single ? 11 : 13) * k);
     };
-    raf = requestAnimationFrame(peek);
+    const startPeek = () => {
+      cancelAnimationFrame(raf);
+      t0 = performance.now();
+      raf = requestAnimationFrame(peek);
+    };
 
     const open = async () => {
       if (h.dataset.intro !== "closed") return;
@@ -258,12 +258,61 @@ export default function BookController() {
       publish(0);
       takeSnapshot();
     };
+
+    // Back to the closed book on the sand: the opening, played in reverse.
+    // Only from the very first page, where the cover would be.
+    const close = async () => {
+      if (h.dataset.intro !== "open" || st.current.busy || spreadIndex(st.current.path ?? "/") !== 0) return;
+      if (st.current.single && st.current.side !== 0) return;
+      st.current.busy = true;
+      st.current.snapshot = null;
+      if (st.current.single) {
+        if (leaf) {
+          leaf.style.transform = "translateZ(3px) rotateX(180deg)";
+          leaf.style.opacity = "0";
+        }
+        h.dataset.intro = "opening";
+        await animate(st.current.reduced ? 200 : NOTE_INTRO_MS, (e) => {
+          if (!leaf) return;
+          leaf.style.transform = `translateZ(3px) rotateX(${180 * (1 - e)}deg)`;
+          leaf.style.opacity = e < 0.4 ? String(e / 0.4) : "1";
+        });
+      } else {
+        setCover(180);
+        h.dataset.intro = "opening";
+        const shift = -(b?.offsetWidth ?? 0) / 4;
+        await animate(st.current.reduced ? 200 : INTRO_MS, (e) => {
+          setCover(180 * (1 - e));
+          if (b) b.style.translate = `${shift * e}px 0`;
+        });
+      }
+      clearIntroStyles();
+      h.dataset.intro = "closed";
+      st.current.peek = 0;
+      st.current.busy = false;
+      startPeek();
+    };
+
+    if (h.dataset.intro === "closed") startPeek();
+    else {
+      h.dataset.side = "0"; // side state already starts at 0
+      takeSnapshot();
+    }
     st.current.open = open;
+    st.current.close = close;
     const hit = b?.querySelector<HTMLElement>(".cover-hit");
     hit?.addEventListener("click", open);
+    // The "close the book" corner on Hello is server-rendered, so listen at the root.
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.(".corner-close")) return;
+      e.preventDefault();
+      void close();
+    };
+    document.addEventListener("click", onClick);
     return () => {
       cancelAnimationFrame(raf);
       hit?.removeEventListener("click", open);
+      document.removeEventListener("click", onClick);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -401,6 +450,7 @@ export default function BookController() {
         return;
       }
       if (st.current.busy || introActive()) return;
+      if (dir < 0 && spreadIndex(st.current.path ?? "/") === 0 && (!st.current.single || st.current.side === 0)) return void st.current.close?.();
       if (st.current.single) {
         if (dir > 0 && st.current.side === 0) return void flipWithin(1);
         if (dir < 0 && st.current.side === 1) return void flipWithin(0);
@@ -423,8 +473,8 @@ export default function BookController() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable='true'], details[open]")) return;
+      const t = e.target as Element | null;
+      if (t?.closest?.("input, textarea, select, [contenteditable='true'], details[open]")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === "ArrowDown") go(1);
       else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "ArrowUp") go(-1);
     };
@@ -503,8 +553,8 @@ export default function BookController() {
 
   return (
     <nav className="single-bar fixed inset-x-0 bottom-0 z-30 items-center justify-between gap-2 px-3 pb-[max(10px,env(safe-area-inset-bottom))]" aria-label="Pages">
-      <button type="button" className="pill w-11 justify-center !px-0" onClick={() => go(-1)} disabled={atStart} aria-label="Previous page" style={{ opacity: atStart ? 0.45 : 1 }}>
-        ←
+      <button type="button" className="pill w-11 justify-center !px-0" onClick={() => go(-1)} aria-label={atStart ? "Close the notepad" : "Previous page"}>
+        {atStart ? "×" : "←"}
       </button>
       <details className="relative min-w-0">
         <summary className="pill cursor-pointer list-none [&::-webkit-details-marker]:hidden">
@@ -520,7 +570,7 @@ export default function BookController() {
                 href={s.path}
                 scroll={false}
                 aria-current={s.path === pathname ? "page" : undefined}
-                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] aria-[current=page]:font-bold hover:bg-white"
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-base aria-[current=page]:font-bold hover:bg-white"
                 onClick={(e) => {
                   st.current.pendingSide = 0;
                   (e.currentTarget.closest("details") as HTMLDetailsElement).open = false;

@@ -35,7 +35,11 @@ export default function Spread({ id, left, right, overlay, ld, papers = ["cream"
           <Link href={prev.path} className="corner corner-prev" rel="prev" scroll={false}>
             <span>← {prev.title}</span>
           </Link>
-        ) : null}
+        ) : (
+          <button type="button" className="corner corner-prev corner-close">
+            <span>← Close the book</span>
+          </button>
+        )}
         {next ? (
           <Link href={next.path} className="corner corner-next" rel="next" scroll={false}>
             <span>{next.title} →</span>

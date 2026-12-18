@@ -40,10 +40,10 @@ export default function WorkSpread() {
       papers={["stars", "kraft"]}
       left={
         <>
-        <Label x="58%" y="6%" r={4} tone="blue">
+        <Label x="58%" y="6%" r={4} tone="blue" n={{ y: "0.5%" }}>
           Selected work
         </Label>
-        <Doodle kind="sparkle" x="46%" y="5%" w={6} />
+        <Doodle kind="sparkle" x="91%" y="13%" w={5} n={{ hide: true }} />
         <Sticker {...art.starfish} x="85%" y="88%" w={11} r={20} d={0.6} />
         <div className="page-inner">
           <p className="kicker">Postcards from the desk</p>
@@ -63,7 +63,7 @@ export default function WorkSpread() {
         <div className="page-inner">
             <Postcards items={projects.slice(4, 8)} />
             <p className="flex flex-wrap items-center justify-between" style={{ marginTop: u(4), gap: u(2) }}>
-              <span className="hand" style={{ fontSize: `max(17px, ${u(4.6)})` }}>
+              <span className="hand text-xl">
                 tap a card for the full story
               </span>
               <Link href="/shortcut#work" className="page-pill">

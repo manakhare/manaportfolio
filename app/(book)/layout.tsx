@@ -66,10 +66,11 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
 
         <BookController />
 
-        <footer className="book-hint pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(8px,env(safe-area-inset-bottom))]">
-          <p className="pointer-events-auto rounded-full bg-[rgba(247,240,227,0.8)] px-4 py-2 text-center text-[13px] text-navy/80 shadow-sm backdrop-blur">
-            Turn pages with the corners, ← → or a scroll ·{" "}
-            <Link href="/shortcut" className="font-semibold underline underline-offset-2">
+        <footer className="book-hint fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-paper/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
+          <p className="flex h-7 items-center justify-center gap-1.5 px-4 text-xs text-navy/75">
+            Turn pages with the corners, ← → or a scroll
+            <span aria-hidden>·</span>
+            <Link href="/shortcut" className="font-semibold text-navy underline underline-offset-2">
               Everything on one page
             </Link>
           </p>

@@ -16,13 +16,33 @@
   --rust: #8a3b23;
   --spring: cubic-bezier(0.2, 1.45, 0.4, 1);
 
+  /* ---- Type scale ----
+     One fluid scale for the whole site. Each step grows with the page width
+     (--pw, 300px on the smallest phone to 760px on a big monitor), so text
+     keeps its proportion to the page it sits on: text-sm is 12px on a small
+     phone and 16px on a large screen. Tailwind's text-* utilities map here. */
+  --fs-2xs: clamp(0.625rem, calc(0.625rem + 2 * (var(--pw) - 300px) / 460), 0.75rem);
+  --fs-xs: clamp(0.6875rem, calc(0.6875rem + 2 * (var(--pw) - 300px) / 460), 0.8125rem);
+  --fs-sm: clamp(0.75rem, calc(0.75rem + 4 * (var(--pw) - 300px) / 460), 1rem);
+  --fs-base: clamp(0.875rem, calc(0.875rem + 4 * (var(--pw) - 300px) / 460), 1.125rem);
+  --fs-lg: clamp(1rem, calc(1rem + 5 * (var(--pw) - 300px) / 460), 1.3125rem);
+  --fs-xl: clamp(1.125rem, calc(1.125rem + 7 * (var(--pw) - 300px) / 460), 1.5625rem);
+  --fs-2xl: clamp(1.25rem, calc(1.25rem + 10 * (var(--pw) - 300px) / 460), 1.875rem);
+  --fs-3xl: clamp(1.5rem, calc(1.5rem + 14 * (var(--pw) - 300px) / 460), 2.375rem);
+  --fs-4xl: clamp(1.75rem, calc(1.75rem + 20 * (var(--pw) - 300px) / 460), 3rem);
+  --fs-5xl: clamp(2rem, calc(2rem + 28 * (var(--pw) - 300px) / 460), 3.75rem);
+  --fs-6xl: clamp(2.25rem, calc(2.25rem + 36 * (var(--pw) - 300px) / 460), 4.5rem);
+  --fs-7xl: clamp(2.625rem, calc(2.625rem + 46 * (var(--pw) - 300px) / 460), 5.5rem);
+  --fs-8xl: clamp(3rem, calc(3rem + 64 * (var(--pw) - 300px) / 460), 7rem);
+  --fs-9xl: clamp(3.5rem, calc(3.5rem + 80 * (var(--pw) - 300px) / 460), 8.5rem);
+
   /* ---- Book fit ----
      The spread is contain-fit between the top bar and the bottom hint. Page
      aspect (--pa = width / height) widens on wide, short windows so the book
      uses the space instead of leaving empty sand. JS never computes this:
      the 3D book measures the DOM and follows it. */
   --top: 64px;
-  --bottom: 56px;
+  --bottom: 46px; /* the thin hint banner plus a little sand */
   --mx: 44px; /* room for the bookmark tabs */
   --pa: 0.74;
   --pw: min(calc((100vw - 2 * var(--mx)) / 2), calc((100dvh - var(--top) - var(--bottom)) * var(--pa)), 760px);
@@ -79,6 +99,34 @@
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
   --font-hand: var(--font-caveat);
+  --text-2xs: var(--fs-2xs);
+  --text-2xs--line-height: 1.3;
+  --text-xs: var(--fs-xs);
+  --text-xs--line-height: 1.35;
+  --text-sm: var(--fs-sm);
+  --text-sm--line-height: 1.45;
+  --text-base: var(--fs-base);
+  --text-base--line-height: 1.5;
+  --text-lg: var(--fs-lg);
+  --text-lg--line-height: 1.4;
+  --text-xl: var(--fs-xl);
+  --text-xl--line-height: 1.3;
+  --text-2xl: var(--fs-2xl);
+  --text-2xl--line-height: 1.2;
+  --text-3xl: var(--fs-3xl);
+  --text-3xl--line-height: 1.15;
+  --text-4xl: var(--fs-4xl);
+  --text-4xl--line-height: 1.05;
+  --text-5xl: var(--fs-5xl);
+  --text-5xl--line-height: 1;
+  --text-6xl: var(--fs-6xl);
+  --text-6xl--line-height: 0.98;
+  --text-7xl: var(--fs-7xl);
+  --text-7xl--line-height: 0.95;
+  --text-8xl: var(--fs-8xl);
+  --text-8xl--line-height: 0.92;
+  --text-9xl: var(--fs-9xl);
+  --text-9xl--line-height: 0.9;
 }
 
 html,
@@ -244,7 +292,7 @@ html[data-turning] .spread-overlay {
 /* Page type, all in page units with readable floors. */
 .kicker {
   font-family: var(--font-inter);
-  font-size: max(11px, calc(2.3 * var(--u)));
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #8a7a63;
@@ -254,19 +302,23 @@ html[data-turning] .spread-overlay {
   font-weight: 700;
   line-height: 0.95;
   color: #1f2a5c;
-  font-size: max(30px, calc(10 * var(--u)));
+  font-size: var(--fs-5xl);
   font-variation-settings: "opsz" 144, "SOFT" 30;
+}
+.page-title.hero-name {
+  font-size: var(--fs-8xl);
+  line-height: 0.92;
 }
 .page-lede {
   font-family: var(--font-fraunces);
   font-style: italic;
   color: #4a5068;
   line-height: 1.4;
-  font-size: max(14px, calc(3.5 * var(--u)));
+  font-size: var(--fs-lg);
 }
 .page-text {
   line-height: 1.45;
-  font-size: max(13px, calc(3 * var(--u)));
+  font-size: var(--fs-sm);
 }
 .hand {
   font-family: var(--font-caveat);
@@ -308,7 +360,7 @@ html[data-turning] .spread-overlay {
   text-align: center;
   font-family: var(--font-caveat);
   color: #5a4a3a;
-  font-size: max(14px, calc(4 * var(--u)));
+  font-size: var(--fs-lg);
   line-height: 1;
 }
 
@@ -337,7 +389,7 @@ html[data-turning] .spread-overlay {
   padding: 2cqi 3cqi;
   border: 1.5px dashed currentColor;
   border-radius: 3px;
-  font-size: max(9px, 6.4cqi);
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -346,13 +398,13 @@ html[data-turning] .spread-overlay {
   margin-top: 14cqi;
   font-family: var(--font-fraunces);
   font-weight: 700;
-  font-size: max(14px, 11cqi);
+  font-size: var(--fs-base);
   line-height: 1.05;
   color: #1f2a5c;
 }
 .postcard p {
   margin-top: 3cqi;
-  font-size: max(12px, 7.6cqi);
+  font-size: var(--fs-xs);
   line-height: 1.3;
   color: #4a5068;
 }
@@ -386,7 +438,7 @@ html[data-turning] .spread-overlay {
   padding: calc(2 * var(--u)) calc(1.6 * var(--u));
   font-weight: 700;
   letter-spacing: 0.1em;
-  font-size: max(10px, calc(2.4 * var(--u)));
+  font-size: var(--fs-2xs);
   color: #fff;
   background: var(--stub, #4f9fb8);
   border-left: 2px dashed rgba(255, 255, 255, 0.6);
@@ -398,12 +450,12 @@ html[data-turning] .spread-overlay {
   font-family: var(--font-fraunces);
   font-weight: 700;
   color: #1f2a5c;
-  font-size: max(13px, calc(3.5 * var(--u)));
+  font-size: var(--fs-base);
   line-height: 1.15;
 }
 .ticket-body p {
   margin-top: calc(0.8 * var(--u));
-  font-size: max(12.5px, calc(2.65 * var(--u)));
+  font-size: var(--fs-sm);
   line-height: 1.35;
   color: #4a5068;
 }
@@ -417,20 +469,20 @@ html[data-turning] .spread-overlay {
 }
 .step-n {
   font-family: var(--font-caveat);
-  font-size: calc(9 * var(--u));
+  font-size: var(--fs-4xl);
   line-height: 0.8;
   color: var(--rust);
 }
 .step h3 {
   font-family: var(--font-fraunces);
   font-weight: 700;
-  font-size: max(14px, calc(4 * var(--u)));
+  font-size: var(--fs-lg);
   color: #1f2a5c;
   line-height: 1.1;
 }
 .step p {
   margin-top: calc(0.6 * var(--u));
-  font-size: max(13px, calc(2.9 * var(--u)));
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: #4a5068;
 }
@@ -448,12 +500,12 @@ html[data-turning] .spread-overlay {
 }
 .metric-stamp strong {
   font-family: var(--font-fraunces);
-  font-size: max(18px, calc(6.4 * var(--u)));
+  font-size: var(--fs-2xl);
   line-height: 1;
 }
 .metric-stamp span {
   margin-top: calc(0.8 * var(--u));
-  font-size: max(10px, calc(2.2 * var(--u)));
+  font-size: var(--fs-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -466,13 +518,13 @@ html[data-turning] .spread-overlay {
 }
 .note h3 {
   font-family: var(--font-caveat);
-  font-size: max(17px, calc(4.6 * var(--u)));
+  font-size: var(--fs-xl);
   color: var(--rust);
   line-height: 1;
 }
 .note p {
   margin-top: calc(1 * var(--u));
-  font-size: max(13px, calc(2.75 * var(--u)));
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: #3f4558;
 }
@@ -734,7 +786,7 @@ html[data-turning] .corners {
   min-height: 64px;
   padding: 0 14px 12px;
   font-family: var(--font-caveat);
-  font-size: clamp(16px, calc(var(--pw) * 0.04), 22px);
+  font-size: var(--fs-lg);
   line-height: 1;
   color: var(--rust);
   white-space: nowrap;
@@ -751,6 +803,9 @@ html[data-turning] .corners {
 .corner-prev {
   left: 0;
   padding-left: 46px;
+}
+.corner-close {
+  cursor: pointer;
 }
 /* The curl: a lifted corner of paper that grows when you reach for it. */
 .corner::before {
@@ -792,7 +847,8 @@ html[data-turning] .corners {
 /* Bookmark tabs sticking out of the right edge of the book. */
 .ribbons {
   position: absolute;
-  left: calc(100% - 2px);
+  /* Past the stacked page edges (6px) so every tab reads in full. */
+  left: calc(100% + 7px);
   top: 5%;
   display: flex;
   flex-direction: column;
@@ -804,25 +860,24 @@ html[data-turning] .corners {
   align-items: center;
   justify-content: center;
   writing-mode: vertical-rl;
-  min-width: 30px;
+  min-width: 32px;
   min-height: 44px;
-  padding: 10px 6px;
-  font-size: 12px;
+  padding: 10px 7px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ribbon-ink, #1f2a44);
   background: var(--ribbon, #f2c6b8);
   border-radius: 0 6px 6px 0;
   box-shadow: 2px 2px 5px rgba(70, 45, 20, 0.22);
-  translate: -6px 0;
   transition: translate 0.2s ease;
 }
 .ribbon:hover,
 .ribbon:focus-visible {
-  translate: 0 0;
+  translate: 4px 0;
 }
 .ribbon[aria-current="page"] {
-  translate: 4px 0;
+  translate: 7px 0;
   font-weight: 800;
 }
 
@@ -853,10 +908,44 @@ html[data-turning] .corners {
   /* Never wider than the sand between its gap from the book and the screen edge. */
   width: min(var(--w), max(0px, calc(var(--side) - var(--gap, 60px) - 16px)));
   rotate: var(--r, 0deg);
-  animation: sticker-drift var(--bd, 7s) ease-in-out infinite;
 }
+/* Still most of the time, then a little shuffle in the breeze. Each prop has
+   its own period (--bd) and offset (--bdl) so they never move together. */
 .prop img {
   filter: drop-shadow(3px 6px 4px rgba(70, 45, 20, 0.28));
+  transform-origin: 50% 75%;
+  animation: prop-nudge var(--bd, 9s) ease-in-out infinite;
+  animation-delay: var(--bdl, 0s);
+}
+@keyframes prop-nudge {
+  0%,
+  70%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  75% {
+    translate: 2px -4px;
+    rotate: 3.5deg;
+  }
+  80% {
+    translate: -2px -1px;
+    rotate: -3deg;
+  }
+  86% {
+    translate: 1px -2px;
+    rotate: 1.5deg;
+  }
+  92% {
+    translate: 0 0;
+    rotate: -0.5deg;
+  }
+}
+/* The bag lies tipped over in the bottom-left corner of the sand, running off
+   the screen edge like the photo it came from, so it can be big without ever
+   reaching the book. */
+.prop-corner {
+  width: min(var(--w), max(0px, calc(var(--side) * 1.4)));
 }
 .prop-extra {
   display: none;
@@ -868,7 +957,8 @@ html[data-turning] .corners {
 }
 /* Not enough sand beside the book on tablets and phones. */
 @media (max-width: 1099px), (max-aspect-ratio: 9/10), (max-height: 500px) {
-  .prop-side {
+  .prop-side,
+  .prop-corner {
     display: none;
   }
 }
@@ -897,7 +987,7 @@ html[data-turning] .corners {
   .chip {
     border-radius: 999px;
     padding: 0.3em 0.8em;
-    font-size: max(12px, calc(2.6 * var(--u, 5px)));
+    font-size: var(--fs-sm);
     line-height: 1.2;
   }
   .pill {
@@ -908,7 +998,7 @@ html[data-turning] .corners {
     border-radius: 999px;
     padding: 0 0.95rem;
     white-space: nowrap;
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--navy);
     background: rgba(247, 240, 227, 0.88);
@@ -930,7 +1020,7 @@ html[data-turning] .corners {
     align-items: center;
     border-radius: 999px;
     padding: 0 max(14px, calc(3.4 * var(--u, 5px)));
-    font-size: max(13px, calc(2.9 * var(--u, 5px)));
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--navy);
     background: #fffaf0;
@@ -946,6 +1036,7 @@ html[data-turning] .corners {
   .sticker,
   .sticker > .drift,
   .prop,
+  .prop img,
   .waving,
   .gull {
     animation: none !important;
@@ -1057,6 +1148,9 @@ html[data-turning] .corners {
 /* Craft pieces. */
 .deco {
   position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  width: var(--dw);
   pointer-events: none;
 }
 svg.deco {
@@ -1123,7 +1217,7 @@ svg.deco {
   display: block;
   padding: calc(1.8 * var(--u)) calc(3.4 * var(--u)) calc(1.8 * var(--u)) calc(7 * var(--u));
   font-family: var(--font-caveat);
-  font-size: max(15px, calc(4.4 * var(--u)));
+  font-size: var(--fs-lg);
   line-height: 1.05;
   color: #4a3524;
   background: var(--fibres), linear-gradient(160deg, #e2c69a, #cfae7f);
@@ -1228,7 +1322,7 @@ svg.deco {
   top: 34%;
   width: max-content;
   font-family: var(--font-caveat);
-  font-size: clamp(22px, calc(var(--pw) * 0.055), 32px);
+  font-size: var(--fs-2xl);
   line-height: 1;
   color: #2a3d5c;
   padding: 0.3em 0.7em 0.35em;
@@ -1330,10 +1424,18 @@ html[data-intro="opening"] .single-bar {
   html[data-side="1"] .spread-overlay {
     opacity: 0;
   }
-  .sketch-me {
-    --x: 64% !important;
-    --y: 83% !important;
-    --w: 24cqi !important;
+  /* Pieces can take another spot on the notepad (the n prop) or sit it out. */
+  .sticker {
+    left: var(--nx, var(--x));
+    top: var(--ny, var(--y));
+    width: var(--nw, var(--w));
+    visibility: var(--nvis, visible);
+  }
+  .deco {
+    left: var(--ndx, var(--dx));
+    top: var(--ndy, var(--dy));
+    width: var(--ndw, var(--dw));
+    visibility: var(--nvis, visible);
   }
 
   /* The notepad's cover lies on top and flips up over the rings. */

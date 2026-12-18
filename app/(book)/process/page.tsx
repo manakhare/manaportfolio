@@ -47,12 +47,12 @@ export default function ProcessSpread() {
       papers={["lined", "grid"]}
       left={
         <>
-          <Washi x="-4%" y="4%" w={24} r={-32} pattern="stripes" tone="peach" />
+          <Washi x="-11%" y="0%" w={24} r={-32} pattern="stripes" tone="peach" />
           <Label x="70%" y="2%" r={6} tone="red">
             Journal
           </Label>
-          <Doodle kind="star" x="86%" y="72%" w={6} tone="#b0412a" />
-          <Sticker {...art.yarrow} x="82%" y="80%" w={13} r={-12} d={0.4} />
+          <Doodle kind="star" x="54%" y="91%" w={5} tone="#b0412a" n={{ hide: true }} />
+          <Sticker {...art.yarrow} x="82%" y="80%" w={13} r={-12} d={0.4} n={{ hide: true }} />
           <div className="page-inner">
             <p className="kicker">One idea, the whole way</p>
             <h1 id="process-title" className="page-title" style={{ marginTop: u(1.5) }}>
@@ -69,14 +69,14 @@ export default function ProcessSpread() {
       }
       right={
         <>
-          <Polaroid {...photos.footprints} x="61%" y="4%" w={33} r={5} d={0.3} caption="one step at a time" />
-          <PaperClip x="66%" y="1.5%" w={4} r={8} z={2} />
+          <Polaroid {...photos.footprints} x="61%" y="4%" w={33} r={5} d={0.3} caption="one step at a time" n={{ x: "67%", y: "3%", w: 30 }} />
+          <PaperClip x="66%" y="1.5%" w={4} r={8} z={2} n={{ x: "72%", y: "0.5%" }} />
           <Doodle kind="birds" x="66%" y="64%" w={9} />
-          <Tag x="60%" y="44%" r={5}>
+          <Tag x="60%" y="44%" r={5} n={{ hide: true }}>
             SmartCook
           </Tag>
           <div className="page-inner">
-            <p className="hand" style={{ fontSize: `max(18px, ${u(5)})` }}>
+            <p className="hand text-xl">
               then…
             </p>
             <div style={{ marginTop: u(3), maxWidth: u(50) }}>

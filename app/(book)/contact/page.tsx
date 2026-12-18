@@ -26,7 +26,7 @@ export default function ContactSpread() {
           <Tag x="62%" y="5%" r={6}>
             write to me!
           </Tag>
-          <Sticker {...art.bottle} x="80%" y="34%" w={10} r={14} d={0.5} />
+          <Sticker {...art.bottle} x="12%" y="74%" w={9} r={14} d={0.5} />
           <div className="page-inner">
             <p className="kicker">A postcard back</p>
             <h1 id="contact-title" className="page-title" style={{ marginTop: u(1.5) }}>
@@ -35,7 +35,7 @@ export default function ContactSpread() {
             <p className="page-lede" style={{ marginTop: u(2), maxWidth: u(76) }}>
               Have an idea, a role or a question? Write to me.
             </p>
-            <a href={`mailto:${profile.email}`} className="hand break-all underline decoration-2 underline-offset-4" style={{ marginTop: u(5), fontSize: `max(20px, ${u(6.4)})` }}>
+            <a href={`mailto:${profile.email}`} className="hand text-2xl break-all underline decoration-2 underline-offset-4" style={{ marginTop: u(5) }}>
               {profile.email}
             </a>
             <p className="page-text" style={{ marginTop: u(3) }}>
@@ -55,15 +55,15 @@ export default function ContactSpread() {
               </Link>
             </nav>
           </div>
-          <Polaroid {...photos.peace} x="58%" y="58%" w={34} r={6} d={0.4} caption="see you soon" />
-          <Bow x="53%" y="55%" w={12} r={-14} z={3} />
+          <Polaroid {...photos.peace} x="58%" y="58%" w={34} r={6} d={0.4} caption="see you soon" n={{ y: "69%", w: 30 }} />
+          <Bow x="53%" y="55%" w={12} r={-14} z={3} n={{ x: "56%", y: "68%" }} />
           <Sticker {...art.stamp} x="36%" y="72%" w={13} r={-8} d={0.3} />
         </>
       }
       right={
         <>
           <div className="page-inner">
-            <h2 className="hand" style={{ fontSize: `max(22px, ${u(7)})` }}>
+            <h2 className="hand text-3xl">
               quick answers
             </h2>
             <ul className="flex flex-col" style={{ marginTop: u(3), gap: u(3.2) }}>

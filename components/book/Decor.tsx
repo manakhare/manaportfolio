@@ -7,9 +7,24 @@ import { tornPolygon } from "@/lib/torn";
 // page on any screen. Purely decorative: hidden from assistive tech unless they
 // carry words.
 
-type Place = { x: string; y: string; w?: number; r?: number; z?: number; style?: CSSProperties };
+// n: where the piece goes on the one-page notepad (phones and portrait
+// tablets), when the spread position would cover text there; hide drops it.
+export type NotepadPlace = { x?: string; y?: string; w?: number; hide?: boolean };
+type Place = { x: string; y: string; w?: number; r?: number; z?: number; style?: CSSProperties; n?: NotepadPlace };
 const u = (n: number) => `calc(${n} * var(--u))`;
-const place = ({ x, y, w, r = 0, z, style }: Place): CSSProperties => ({ left: x, top: y, width: w ? u(w) : undefined, rotate: `${r}deg`, zIndex: z, ...style });
+const v = (name: string, value: string | undefined) => (value === undefined ? {} : { [name]: value });
+const place = ({ x, y, w, r = 0, z, style, n }: Place): CSSProperties => ({
+  ["--dx" as string]: x,
+  ["--dy" as string]: y,
+  ["--dw" as string]: w ? u(w) : "auto",
+  ...v("--ndx", n?.x),
+  ...v("--ndy", n?.y),
+  ...v("--ndw", n?.w === undefined ? undefined : u(n.w)),
+  ...v("--nvis", n?.hide ? "hidden" : undefined),
+  rotate: `${r}deg`,
+  zIndex: z,
+  ...style,
+});
 
 export type WashiPattern = "stripes" | "dots" | "waves" | "gingham" | "plain";
 const washiTones: Record<string, string> = { blue: "#a9c9e4", sea: "#8fc7cf", peach: "#f2c1a6", sand: "#e8d6b8", lilac: "#d6c6e6", mint: "#bfdcc8", navy: "#5f7ca6" };
