@@ -1,10 +1,10 @@
 "use client";
 
-import { useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { tide } from "@/lib/book-state";
+import { useSiteTexture } from "@/lib/use-site-texture";
 
 // The painted beach, with the tide animated on top of it. A shoreline map made
 // from the painting (art/scrapbook/build-assets.cjs) stores the signed distance
@@ -96,7 +96,7 @@ export default function Beach() {
   const size = useThree((s) => s.size);
   const camera = useThree((s) => s.camera);
   const portrait = size.width < size.height;
-  const [map, shore] = useTexture(
+  const [map, shore] = useSiteTexture(
     portrait
       ? ["/assets/scrapbook/beach-tall.webp", "/assets/scrapbook/shore-tall.png"]
       : ["/assets/scrapbook/beach-wide.webp", "/assets/scrapbook/shore-wide.png"],

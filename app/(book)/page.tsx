@@ -29,16 +29,16 @@ export default function HelloSpread() {
             Hello!
           </Label>
           <Washi x="50%" y="4%" w={20} r={9} pattern="waves" tone="sea" n={{ y: "1%" }} />
-          <Doodle kind="sparkle" x="64%" y="24%" w={7} />
+          <Doodle kind="sparkle" x="64%" y="24%" w={7} n={{ hide: true }} />
           <Doodle kind="birds" x="58%" y="86%" w={9} n={{ hide: true }} />
-          <Sticker {...art.yarrow} x="78%" y="1%" w={16} r={10} d={0.25} n={{ x: "84%", y: "-2%", w: 12 }}>
+          <Sticker {...art.yarrow} x="78%" y="1%" w={16} r={10} d={0.25} n={{ hide: true }}>
             <span className="tape" style={{ left: "10%", top: "62%", width: "80%", rotate: "-24deg", ["--tape" as string]: "#e8d6b8" }} />
           </Sticker>
           <Sticker {...art.plane} x="76%" y="82%" w={13} r={-14} d={0.55} drift={4.5} n={{ hide: true }} />
 
           <div className="page-inner justify-center">
             <p className="kicker">Field notes · {profile.location}</p>
-            <h1 id="hello-title" className="page-title hero-name" style={{ marginTop: u(2) }}>
+            <h1 id="hello-title" className="page-title hero-name" style={{ marginTop: u(2), ["--hl" as string]: "#f2c1a6" }}>
               Mana
               <br />
               Khare
@@ -95,7 +95,7 @@ export default function HelloSpread() {
           </figure>
 
           <Polaroid {...art.sunsetCliff} alt="Sunset over the sea with palm trees, seen from a cliff" x="57%" y="6%" w={37} r={6} d={0.35} caption="my favourite hour" tape="#bcd3ec" />
-          <Sticker {...art.bow} x="-2%" y="36%" w={13} r={-18} d={0.45} />
+          <Sticker {...art.bow} x="-2%" y="36%" w={13} r={-18} d={0.45} n={{ x: "3%" }} />
           <Lace x="7%" y="75%" w={40} h={5} r={-2} />
           <Sticker {...art.rose} x="74%" y="56%" w={18} r={12} d={0.5} drift={6} />
           <Sticker {...art.stamp} x="75%" y="82%" w={14} r={-7} d={0.65} drift={7} />

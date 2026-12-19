@@ -9,7 +9,7 @@ import { tornPolygon } from "@/lib/torn";
 
 // n: where the piece goes on the one-page notepad (phones and portrait
 // tablets), when the spread position would cover text there; hide drops it.
-export type NotepadPlace = { x?: string; y?: string; w?: number; hide?: boolean };
+export type NotepadPlace = { x?: string; y?: string; b?: number; w?: number; hide?: boolean };
 type Place = { x: string; y: string; w?: number; r?: number; z?: number; style?: CSSProperties; n?: NotepadPlace };
 const u = (n: number) => `calc(${n} * var(--u))`;
 const v = (name: string, value: string | undefined) => (value === undefined ? {} : { [name]: value });

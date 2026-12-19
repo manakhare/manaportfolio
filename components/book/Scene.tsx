@@ -4,6 +4,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import * as THREE from "three";
 import Beach from "@/components/beach/Beach";
+import "@/lib/three-console";
 import { detectTier, tierSettings, type Tier } from "@/lib/quality";
 import Book3D from "./Book3D";
 

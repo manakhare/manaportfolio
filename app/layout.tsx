@@ -1,13 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Fraunces, Inter } from "next/font/google";
 import { profile, site } from "@/lib/content";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-// Big, bold serif for the name and headings; clean sans for reading; a
-// handwritten face for the notes scribbled in the margins.
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz", "SOFT"], display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     // data-intro is set by an inline script before first paint (see the book layout).
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fraunces.variable} ${inter.variable} ${caveat.variable} antialiased`}>{children}</body>
+      <body className={`${fontVariables} antialiased`}>{children}</body>
     </html>
   );
 }

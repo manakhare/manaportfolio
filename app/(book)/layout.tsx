@@ -17,11 +17,6 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      {/* Start the 3D textures with the HTML rather than after the JS.
-          crossOrigin matches three's loader so the preloaded copy is reused. */}
-      <link rel="preload" as="image" href="/assets/scrapbook/cover.webp" crossOrigin="anonymous" />
-      <link rel="preload" as="image" href="/assets/scrapbook/beach-wide.webp" crossOrigin="anonymous" media="(orientation: landscape)" />
-      <link rel="preload" as="image" href="/assets/scrapbook/beach-tall.webp" crossOrigin="anonymous" media="(orientation: portrait)" />
       <a href="#main" className="sr-only-focusable pill fixed left-3 top-3 z-50">
         Skip to content
       </a>
@@ -50,6 +45,16 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="pointer-events-auto pill font-display font-semibold" aria-label={`${profile.name}, home`} scroll={false}>
             {profile.name}
           </Link>
+          {/* Big screens: the hint hangs from the top as a luggage tag instead of a footer. */}
+          <div className="hint-tag pointer-events-auto">
+            <svg aria-hidden className="hint-string" viewBox="0 0 20 40" fill="none">
+              <path d="M10 0 C 7 14, 13 24, 10 40" stroke="#8b7255" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+            <Link href="/shortcut" className="hint-card">
+              <span className="hint-main">In a hurry? Everything on one page →</span>
+              <span className="hint-sub">or turn pages with the corners, ← → or a scroll</span>
+            </Link>
+          </div>
           <nav aria-label="Quick links" className="pointer-events-auto flex gap-2">
             <Link href="/work" className="pill hidden sm:inline-flex" scroll={false}>
               Work

@@ -47,15 +47,15 @@ export default function ProcessSpread() {
       papers={["lined", "grid"]}
       left={
         <>
-          <Washi x="-11%" y="0%" w={24} r={-32} pattern="stripes" tone="peach" />
+          <Washi x="-11%" y="0%" w={24} r={-32} pattern="stripes" tone="peach" n={{ hide: true }} />
           <Label x="70%" y="2%" r={6} tone="red">
             Journal
           </Label>
           <Doodle kind="star" x="54%" y="91%" w={5} tone="#b0412a" n={{ hide: true }} />
           <Sticker {...art.yarrow} x="82%" y="80%" w={13} r={-12} d={0.4} n={{ hide: true }} />
-          <div className="page-inner">
+          <div className="page-inner ml-3 mt-3">
             <p className="kicker">One idea, the whole way</p>
-            <h1 id="process-title" className="page-title" style={{ marginTop: u(1.5) }}>
+            <h1 id="process-title" className="page-title" style={{ marginTop: u(1.5), ["--hl" as string]: "#bfdcc8" }}>
               How I work
             </h1>
             <p className="page-lede" style={{ marginTop: u(2), maxWidth: u(74) }}>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { bookState } from "@/lib/book-state";
+import { useSiteTexture } from "@/lib/use-site-texture";
 
 // The physical book under the HTML pages: boards, page blocks and a soft
 // contact shadow. It measures the HTML book every frame and follows it, so the
@@ -75,7 +75,7 @@ function coverWithLabel(img: HTMLImageElement) {
 }
 
 export default function Book3D() {
-  const coverPhoto = useTexture("/assets/scrapbook/cover.webp");
+  const coverPhoto = useSiteTexture("/assets/scrapbook/cover.webp");
   const group = useRef<THREE.Group>(null);
   const hinge = useRef<THREE.Group>(null);
   const right = useRef<THREE.Mesh>(null);

@@ -40,14 +40,14 @@ export default function WorkSpread() {
       papers={["stars", "kraft"]}
       left={
         <>
-        <Label x="58%" y="6%" r={4} tone="blue" n={{ y: "0.5%" }}>
+        <Label x="58%" y="8%" r={4} tone="blue" n={{ y: "0.5%" }}>
           Selected work
         </Label>
         <Doodle kind="sparkle" x="91%" y="13%" w={5} n={{ hide: true }} />
         <Sticker {...art.starfish} x="85%" y="88%" w={11} r={20} d={0.6} />
         <div className="page-inner">
           <p className="kicker">Postcards from the desk</p>
-          <h1 id="work-title" className="page-title" style={{ marginTop: u(1.5) }}>
+          <h1 id="work-title" className="page-title" style={{ marginTop: u(1.5), ["--hl" as string]: "#a9c9e4" }}>
             Work
           </h1>
           <p className="page-lede" style={{ marginTop: u(1.5), marginBottom: u(4) }}>
@@ -59,7 +59,7 @@ export default function WorkSpread() {
       }
       right={
         <>
-        <Sticker {...art.bow} x="84%" y="-2%" w={10} r={14} d={0.4} z={3} />
+        <Sticker {...art.bow} x="87%" y="-4%" w={9} r={14} d={0.4} z={3} n={{ hide: true }} />
         <div className="page-inner">
             <Postcards items={projects.slice(4, 8)} />
             <p className="flex flex-wrap items-center justify-between" style={{ marginTop: u(4), gap: u(2) }}>
