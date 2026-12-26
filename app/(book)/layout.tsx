@@ -13,7 +13,7 @@ import { profile } from "@/lib/content";
 // held hostage by the cover.
 const introScript = `(function(){try{var d=document.documentElement;if(location.pathname!=="/")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.intro="closed";setTimeout(function(){if(d.dataset.intro==="closed"&&!("ready" in d.dataset))d.dataset.intro="open"},8000)}catch(e){}})();`;
 
-export default function BookLayout({ children }: { children: React.ReactNode }) {
+export default function BookLayout({ children, sheet }: { children: React.ReactNode; sheet: React.ReactNode }) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: introScript }} />
@@ -81,6 +81,8 @@ export default function BookLayout({ children }: { children: React.ReactNode }) 
           </p>
         </footer>
       </div>
+      {/* A project's or a job's page, torn out and held up over the book. */}
+      {sheet}
     </>
   );
 }

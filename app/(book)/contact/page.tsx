@@ -10,13 +10,11 @@ import { pageMeta } from "@/lib/seo";
 import { spreadById } from "@/lib/spreads";
 
 const def = spreadById("contact");
-export const metadata = pageMeta({ title: def.title, description: def.description, path: def.path });
+export const metadata = pageMeta({ title: def.seoTitle, description: def.description, path: def.path });
 
 const u = (n: number) => `calc(${n} * var(--u))`;
 const fromRight = (n: number) => `calc(100% - ${n} * var(--u))`;
 const fromBottom = fromRight;
-// Only social links that point at a real profile (placeholders are skipped).
-const socials = profile.socials.filter((s) => new URL(s.href).pathname.length > 1);
 
 export default function ContactSpread() {
   return (
@@ -46,7 +44,7 @@ export default function ContactSpread() {
               <a href={profile.resume} className="page-pill">
                 Resume (PDF)
               </a>
-              {socials.map((s) => (
+              {profile.socials.map((s) => (
                 <a key={s.label} href={s.href} className="page-pill" target="_blank" rel="noreferrer">
                   {s.label} ↗
                 </a>

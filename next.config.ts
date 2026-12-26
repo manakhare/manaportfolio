@@ -22,6 +22,8 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "SAMEORIGIN" }, // frame-ancestors, for older browsers
   { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000" }, // https only, for two years; ignored on localhost
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, // tabs it opens, or that open it, can't reach in
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
 ];

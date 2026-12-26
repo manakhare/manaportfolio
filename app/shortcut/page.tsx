@@ -10,27 +10,25 @@ import { Bow, Doodle, Label, PaperClip, Washi } from "@/components/book/Decor";
 import Sticker, { Polaroid } from "@/components/book/Sticker";
 import JsonLd from "@/components/seo/JsonLd";
 import { art, photos } from "@/lib/assets";
-import { faq, history, profile, projects, type Project } from "@/lib/content";
+import { faq, history, profile, services } from "@/lib/content";
+import { categories, projectsIn } from "@/lib/projects";
 import { faqLd, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Everything on one page", description: `${profile.summary} Work, skills, experience and quick answers on one page.`, path: "/shortcut" });
+export const metadata = pageMeta({ title: "Work, skills and experience on one page", description: `${profile.name}'s projects, skills, experience and quick answers on one page: a full-stack and AI developer in ${profile.location}.`, path: "/shortcut" });
 
 // The same content as the scrapbook, readable in about a minute and no 3D
 // needed: loose scrapbook pages laid on the painted beach, one per section.
 
-const socials = profile.socials.filter((s) => new URL(s.href).pathname.length > 1);
-const stampInk: Record<Project["category"], string> = { Product: "#b0412a", "3D": "#2f6f8f", Concept: "#7a4f9a", "Full-stack": "#4d6b34" };
 const stubs = ["#4f9fb8", "#c98a5a", "#7a9a5e", "#b0412a", "#7a4f9a"];
 const noteColours = ["#fff3b8", "#dcebf7", "#f9dcd3", "#dfeed8", "#efe3f6"];
-// Placeholders waiting for real details stay off the page.
-const real = (s: string) => !s.startsWith("TODO");
 const sections: Section[] = [
   { id: "hello", label: "Hello", tone: "#f2c6b8" },
+  { id: "hire", label: "Hire me", tone: "#8fc7cf" },
   { id: "answers", label: "Quick answers", tone: "#fff3b8" },
   { id: "work", label: "Work", tone: "#a9c9e4" },
   { id: "tools", label: "Tools", tone: "#bfdcc8" },
   { id: "path", label: "Path so far", tone: "#d6c6e6" },
-  { id: "say-hi", label: "Say hi", tone: "#8fc7cf" },
+  { id: "say-hi", label: "Say hi", tone: "#f4b9a0" },
 ];
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
@@ -101,8 +99,8 @@ export default function ShortcutPage() {
                 <a href="#work" className="page-pill">
                   See my work
                 </a>
-                <a href="#say-hi" className="page-pill">
-                  Say hi
+                <a href="#hire" className="page-pill">
+                  Hire me
                 </a>
               </div>
             </div>
@@ -117,6 +115,26 @@ export default function ShortcutPage() {
           <Sticker {...art.starfish} x="86%" y="calc(100% - 14 * var(--u))" w={10} r={14} d={0.3} n={{ hide: true }} />
           <Sticker {...art.meSketchSitting} x="calc(100% - 13 * var(--u))" y="calc(100% - 20 * var(--u))" w={12} d={0.5} n={{ hide: true }} />
         </article>
+
+        {/* Hire me */}
+        <section id="hire" aria-labelledby="hire-title" className="loose paper-cream scroll-mt-24" style={vars({ "--tilt": "-0.4deg", "--shift": "-8px" })}>
+          <Washi x="8%" y="-1.4%" w={20} r={-5} pattern="gingham" tone="sea" />
+          <h2 id="hire-title" className="page-title" style={vars({ "--hl": "#8fc7cf" })}>
+            Hire me
+          </h2>
+          <p className="page-lede mt-4">I&rsquo;m open to full-time roles and freelance projects.</p>
+          <dl className="mt-8 grid gap-7 sm:grid-cols-2">
+            {services.map((s) => (
+              <div key={s.role}>
+                <dt className="font-display text-xl font-bold">{s.role}</dt>
+                <dd className="page-text mt-1">{s.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <a href="/hire" className="page-pill mt-8 inline-flex">
+            See the work behind each one
+          </a>
+        </section>
 
         {/* Quick answers */}
         <JsonLd data={faqLd()} />
@@ -144,31 +162,37 @@ export default function ShortcutPage() {
           <h2 id="work-title" className="page-title" style={vars({ "--hl": "#a9c9e4" })}>
             Selected work
           </h2>
-          <p className="hand mt-2 text-2xl" style={{ color: "#5a3a22" }}>
-            postcards from the desk
-          </p>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2">
-            {projects.map((p, i) => (
-              <li key={p.slug} className="postcard" style={vars({ "--r": `${[-1.4, 1.1, 0.8, -1][i % 4]}deg` })}>
-                <span className="stamp" style={{ color: stampInk[p.category] }}>
-                  {p.category} · {p.year}
-                </span>
-                <h3>{p.title}</h3>
-                <p>{p.summary}</p>
-                {p.stack.some(real) ? <p className="opacity-75">{p.stack.filter(real).join(", ")}</p> : null}
-                <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-sm font-semibold">
-                  <Link href={`/case-studies/${p.slug}`} className="link-ink">
-                    Read the case study
-                  </Link>
-                  {p.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link-ink">
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {categories.map((c) => (
+            <div key={c.id} className="mt-10">
+              <h3 className="font-display text-2xl font-bold" style={{ color: "#5a3a22" }}>
+                {c.title}
+              </h3>
+              <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+                {projectsIn(c.id).map((p, i) => (
+                  <li key={p.slug} className="postcard sm:only:col-span-2" style={vars({ "--r": `${[-1.4, 1.1, 0.8, -1][i % 4]}deg` })}>
+                    <span className="stamp" style={{ color: c.ink }}>
+                      {p.year}
+                    </span>
+                    <h4>{p.title}</h4>
+                    <p>{p.summary}</p>
+                    <p className="opacity-75">{p.stack.join(", ")}</p>
+                    <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-sm font-semibold">
+                      {/* Plain links: a project only opens as a sheet from inside the book. */}
+                      <a href={`/case-studies/${p.slug}`} className="link-ink">
+                        See the whole project
+                        <span className="sr-only">: {p.title}</span>
+                      </a>
+                      {p.links.map((l) => (
+                        <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link-ink">
+                          {l.label} ↗
+                        </a>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
 
         {/* Tools */}
@@ -212,7 +236,20 @@ export default function ShortcutPage() {
                     <span className="ticket-stub">{h.year}</span>
                     <div className="ticket-body">
                       <h3>{h.title}</h3>
-                      <p>{h.detail}</p>
+                      {h.job ? (
+                        <>
+                          <p className="opacity-75">
+                            {h.job.start} to {h.job.end}, {h.job.place}
+                          </p>
+                          <ul className="ticket-list">
+                            {h.job.did.map((x) => (
+                              <li key={x.title}>{x.text}</li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : (
+                        <p>{h.detail}</p>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -243,7 +280,7 @@ export default function ShortcutPage() {
                 <a href={profile.resume} className="page-pill">
                   Resume (PDF)
                 </a>
-                {socials.map((s) => (
+                {profile.socials.map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="page-pill">
                     {s.label} ↗
                   </a>

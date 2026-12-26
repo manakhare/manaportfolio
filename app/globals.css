@@ -34,7 +34,8 @@
   --side: calc((100vw - 2 * var(--pw)) / 2);
 }
 :root,
-.shore-page {
+.shore-page,
+.tear {
   /* ---- Type scale ----
      One fluid scale for the whole site. Each step grows with the page width
      (--pw, 300px on the smallest phone to 760px on a big monitor), so text
@@ -57,7 +58,8 @@
 }
 /* The one-page view scrolls, so its type follows the width alone: its paper
    is never wider than this. */
-.shore-page {
+.shore-page,
+.tear {
   --pw: min(calc(100vw - 24px), 760px);
 }
 @media (min-aspect-ratio: 16/10) {
@@ -216,8 +218,15 @@ body {
   box-shadow: 0 2px 0 var(--paper-edge), 14px 22px 40px rgba(70, 45, 20, 0.28);
   border-radius: 3px;
 }
-html[data-3d] .spread {
+/* Closed, the spread's left half is empty sand, so the shadow belongs to the
+   cover instead (.cover-hit covers exactly that). */
+html[data-3d] .spread,
+html[data-intro="closed"] .spread,
+html[data-intro="opening"] .spread {
   box-shadow: none;
+}
+html:not([data-3d]) .cover-hit {
+  box-shadow: 14px 22px 40px rgba(70, 45, 20, 0.28);
 }
 
 /* ---------- Paper ---------- */
@@ -531,7 +540,7 @@ html[data-turning] .spread .cut {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.postcard h3 {
+.postcard :is(h3, h4) {
   margin-top: 14cqi;
   font-family: var(--font-fraunces);
   font-weight: 700;
@@ -565,6 +574,17 @@ html[data-turning] .spread .cut {
   border-radius: 6px;
   box-shadow: 2px 5px 10px rgba(70, 45, 20, 0.16);
   overflow: hidden;
+  rotate: var(--r, 0deg);
+}
+.ticket-more {
+  margin-left: 0.45em;
+  font-family: var(--font-caveat);
+  font-size: 1.25em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #8a3b23;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .ticket-stub {
   display: flex;
@@ -1573,7 +1593,7 @@ html[data-turning] .corners {
   right: 18px;
   padding: 4px 8px;
 }
-.loose .postcard h3 {
+.loose .postcard h4 {
   margin-top: 44px;
   font-size: var(--fs-xl);
 }
@@ -2021,7 +2041,12 @@ html[data-intro="opening"] .single-bar {
       0 2px 0 #ece2cd, 0 4px 0 #fbf6ea, 0 6px 0 #e3d6bd, 0 8px 0 #f6efe1, 0 10px 0 #dacdb2,
       0 13px 0 #b88f62, 0 22px 34px rgba(70, 45, 20, 0.35);
   }
-  html[data-3d] .spread {
+  html:not([data-3d]) .cover-hit {
+    box-shadow: none;
+  }
+  html[data-3d] .spread,
+  html[data-intro="closed"] .spread,
+  html[data-intro="opening"] .spread {
     box-shadow:
       0 2px 0 #ece2cd, 0 4px 0 #fbf6ea, 0 6px 0 #e3d6bd, 0 8px 0 #f6efe1, 0 10px 0 #dacdb2,
       0 13px 0 #b88f62, 0 22px 34px rgba(70, 45, 20, 0.35);
@@ -2178,4 +2203,960 @@ html[data-intro="opening"] .single-bar {
   .scroller {
     touch-action: pan-y;
   }
+}
+
+/* ======================================================================
+   Work: a case file, taped prints and a strip of film
+   ====================================================================== */
+
+.work-kind {
+  font-family: var(--font-caveat);
+  font-weight: 700;
+  font-size: var(--fs-2xl);
+  line-height: 1;
+  color: #8a3b23;
+}
+/* The whole card is the link; it straightens and lifts when you reach for it. */
+[data-tear] {
+  position: relative;
+  transition: rotate 0.25s ease, translate 0.25s ease;
+}
+[data-tear] a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+[data-tear] a:focus-visible {
+  outline: none;
+}
+[data-tear]:has(a:focus-visible) {
+  outline: 3px solid var(--sea);
+  outline-offset: 3px;
+}
+[data-tear]:is(:hover, :focus-within) {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+[data-tear] h3 {
+  font-family: var(--font-fraunces);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1f2a5c;
+}
+
+/* SmartCook: a kraft folder with its first sheet showing. It fills the page
+   when there is room, and is never shorter than what is written on it. */
+.case-file {
+  flex: 1 0 auto;
+  display: flex;
+  margin-top: calc(6 * var(--u));
+  padding: calc(2.6 * var(--u));
+  rotate: -0.8deg;
+  background: #cfae7a;
+  border-radius: 2px 6px 6px 6px;
+  box-shadow: inset 0 0 0 1px rgba(110, 74, 30, 0.25), 2px 6px 12px rgba(70, 45, 20, 0.24);
+}
+.case-file::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 38%;
+  height: calc(4 * var(--u));
+  background: #cfae7a;
+  border-radius: 6px 10px 0 0;
+}
+.case-paper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u));
+  background: #fffdf7;
+  box-shadow: 0 1px 3px rgba(70, 45, 20, 0.25);
+}
+.case-head {
+  display: grid;
+  grid-template: "title open" "line line" / 1fr auto;
+  align-items: baseline;
+  column-gap: 1em;
+}
+.case-tagline {
+  grid-area: line;
+}
+.case-open {
+  grid-area: open;
+}
+@container (max-width: 380px) {
+  .case-head {
+    grid-template: "title" "line" "open" / 1fr;
+  }
+}
+.case-paper h3 {
+  font-size: var(--fs-3xl);
+}
+.case-tagline {
+  margin-top: calc(0.8 * var(--u));
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  color: #4a5068;
+}
+/* Two notes side by side and a long one under them. They are as tall as their
+   words need, and grow only into room the paper has to spare. */
+.case-notes {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(min-content, 2fr) minmax(min-content, 1fr);
+  max-height: calc(56 * var(--u));
+  gap: calc(3 * var(--u)) calc(3.4 * var(--u));
+  margin: calc(3 * var(--u)) 0 calc(1.5 * var(--u));
+}
+.case-notes p {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2em;
+  padding: calc(2.4 * var(--u)) calc(3 * var(--u));
+  rotate: -2deg;
+  background: #fff0ae;
+  font-family: var(--font-caveat);
+  font-size: var(--fs-xl);
+  line-height: 1.12;
+  color: #3b3320;
+  box-shadow: 1px 4px 7px rgba(70, 45, 20, 0.16);
+}
+.case-notes p:nth-child(2) {
+  rotate: 1.8deg;
+  background: #cfe3f2;
+  color: #22344a;
+}
+.case-notes p:nth-child(3) {
+  grid-column: 1 / 3;
+  rotate: -0.6deg;
+  padding-block: calc(1.6 * var(--u));
+  background: #dcebc9;
+  color: #2c3d1e;
+}
+/* On a tall page the notes write bigger and fill the sheet. */
+@container (max-aspect-ratio: 3/4) and (min-height: 600px) {
+  .case-notes {
+    max-height: none;
+  }
+  .case-file .case-notes p {
+    font-size: calc(5.6 * var(--u));
+  }
+  .case-notes p > strong {
+    font-size: var(--fs-sm);
+  }
+}
+.case-file > .deco {
+  top: var(--dy);
+}
+/* Small books (laptop windows): the notes write a little smaller. */
+@container (max-width: 560px) {
+  .case-notes p {
+    font-size: var(--fs-lg);
+  }
+}
+.case-notes strong {
+  font-family: var(--font-inter);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.case-open {
+  font-family: var(--font-caveat);
+  font-size: var(--fs-xl);
+  color: #8a3b23;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Concept websites: one big print and two small ones, taped in. */
+.prints {
+  flex: 1 1 0;
+  min-height: calc(56 * var(--u));
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: calc(4 * var(--u)) calc(4 * var(--u));
+  margin: calc(4 * var(--u)) 0 calc(5 * var(--u));
+}
+.print {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(1.8 * var(--u)) calc(1.8 * var(--u)) 0;
+  background: #fffdf7;
+  box-shadow: 0 1px 0 #efe6d4, 2px 5px 10px rgba(70, 45, 20, 0.22);
+}
+.print:first-child {
+  grid-row: 1 / 3;
+  rotate: -1.2deg;
+}
+.print:nth-child(2) {
+  rotate: 1.4deg;
+}
+.print:nth-child(3) {
+  rotate: -1deg;
+}
+.print-photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.print-photo img {
+  object-fit: cover;
+}
+.print-photo.is-comet img {
+  object-position: 82% 50%;
+}
+.print-photo.is-bakery img {
+  object-position: 88% 50%;
+}
+.print h3 {
+  padding: calc(1.7 * var(--u)) 0 calc(2 * var(--u));
+  font-size: var(--fs-sm);
+}
+.print:first-child h3 {
+  font-size: var(--fs-lg);
+}
+
+/* Full-stack: a strip of film. The sprocket holes keep their size. */
+.film {
+  --hole: 6px;
+  position: relative;
+  padding: calc(var(--hole) * 2.4) 5px;
+  background: #2a2730;
+  border-radius: 2px;
+  box-shadow: 2px 5px 10px rgba(70, 45, 20, 0.28);
+}
+.film::before,
+.film::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: var(--hole);
+  background: repeating-linear-gradient(90deg, #f3ead8 0 var(--hole), transparent var(--hole) calc(var(--hole) * 2.2));
+}
+.film::before {
+  top: calc(var(--hole) * 0.7);
+}
+.film::after {
+  bottom: calc(var(--hole) * 0.7);
+}
+ul.film {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: calc(3 * var(--u));
+  rotate: 0.5deg;
+}
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1.2 * var(--u));
+  min-height: calc(21 * var(--u));
+  padding: calc(1.4 * var(--u)) 3px;
+  background: #fbf3e2;
+  border-radius: 2px;
+  color: #3f5a2b;
+  text-align: center;
+}
+.frame h3 {
+  font-size: var(--fs-xs);
+}
+.frame-doodle {
+  width: calc(9.5 * var(--u));
+  height: auto;
+  flex: none;
+}
+/* Phones: two rows of two, so every title fits and is easy to tap. */
+html[data-single] ul.film {
+  grid-template-columns: 1fr 1fr;
+}
+html[data-single] .frame {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: max(46px, calc(13 * var(--u)));
+  padding: 4px 8px;
+  text-align: left;
+}
+html[data-single] .frame h3 {
+  font-size: var(--fs-sm);
+}
+@media (max-height: 500px) {
+  ul.film {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Tiny pages scroll, so let the case file be as tall as its contents. */
+@media (max-height: 500px), (max-width: 340px) {
+  .case-file {
+    flex: none;
+  }
+}
+.frame > img {
+  object-fit: cover;
+  border-radius: 2px;
+}
+.frame > img ~ h3 {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px;
+  background: rgba(251, 243, 226, 0.94);
+}
+
+/* ======================================================================
+   A project's page, torn out of the scrapbook
+   ====================================================================== */
+
+dialog.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(14px, env(safe-area-inset-top)) 12px 28px;
+  border: 0;
+  background: transparent;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+dialog.sheet::backdrop {
+  background: rgba(58, 40, 20, 0.66);
+}
+.tear-alone {
+  min-height: 100dvh;
+  padding: max(18px, env(safe-area-inset-top)) 12px 48px;
+}
+.tear {
+  --u: clamp(4px, 0.8vw, 8px);
+  --tear-paper: #fffaf0;
+  position: relative;
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  color: var(--navy);
+}
+.tear-full-stack {
+  --tear-paper: #fbfaf3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet .tear {
+    animation: tear-out 0.52s cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  dialog.sheet::backdrop {
+    animation: tear-dim 0.35s ease-out;
+  }
+}
+/* It comes up out of the card that was pressed, a little askew, then settles. */
+@keyframes tear-out {
+  from {
+    transform: translate(var(--from-x, 0px), var(--from-y, 30vh)) rotate(-7deg) scale(0.24);
+    transform-origin: 50% 46dvh;
+    opacity: 0.2;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    transform-origin: 50% 46dvh;
+  }
+}
+@keyframes tear-dim {
+  from {
+    opacity: 0;
+  }
+}
+/* The torn top: the paper's white core shows behind the printed side, and the
+   rip runs through the row of binding holes. */
+.tear-edge {
+  position: relative;
+  height: 42px;
+  margin-bottom: -1px;
+}
+.tear-edge span {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  mask: radial-gradient(circle 22px at 50% 13px, transparent 7px, #000 7.6px) 0 0 / 44px calc(100% + 6px) repeat-x;
+}
+.tear-edge span + span {
+  top: 6px;
+  background: var(--tear-paper);
+  mask-position: 0 -6px;
+}
+.tear-body {
+  padding: clamp(18px, 3vw, 34px) clamp(20px, 7vw, 84px) clamp(28px, 5vw, 56px);
+  background: var(--tear-paper);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 14px 34px rgba(40, 26, 10, 0.3);
+  clip-path: inset(0 -60px -60px); /* no shadow line across the torn top */
+}
+.tear-full-stack .tear-body {
+  background-image: linear-gradient(rgba(80, 120, 160, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(80, 120, 160, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+/* The cross stays in reach however far down the page you are. */
+.tear-close {
+  position: sticky;
+  z-index: 5;
+  top: 10px;
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 6px clamp(8px, 2vw, 22px) -54px 0;
+  border-radius: 50%;
+  color: #fffaf0;
+  background: var(--navy);
+  box-shadow: 0 3px 8px rgba(40, 26, 10, 0.3);
+  transition: rotate 0.2s ease;
+}
+.tear-close:hover {
+  rotate: 8deg;
+}
+.tear-close svg {
+  width: 24px;
+}
+.tear-cat {
+  font-family: var(--font-caveat);
+  font-weight: 700;
+  font-size: var(--fs-2xl);
+  line-height: 1;
+  color: var(--ink);
+}
+.tear .page-title {
+  --hl: color-mix(in srgb, var(--ink) 30%, #fff);
+  margin-top: 0.12em;
+  padding-right: 0.3em;
+  font-size: var(--fs-5xl);
+}
+.tear-tagline {
+  margin-top: 0.7em;
+  font-family: var(--font-fraunces);
+  font-style: italic;
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+}
+.tear-summary {
+  margin-top: 1.1em;
+}
+.tear p,
+.tear dd,
+.tear-features li,
+.tear-steps li {
+  max-width: 40em;
+  line-height: 1.6;
+}
+.tear-body {
+  font-size: max(1rem, var(--fs-base));
+}
+.tear-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 2.4em;
+  margin-top: 1.3em;
+}
+.tear-facts dt {
+  font-size: max(0.875rem, var(--fs-sm));
+  color: #6b6553;
+}
+.tear-facts dd {
+  font-weight: 600;
+}
+.tear-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.4em;
+}
+.tear .page-pill {
+  padding-inline: 18px;
+  font-size: max(0.9375rem, var(--fs-sm));
+}
+.tear-section {
+  margin-top: clamp(34px, 5vw, 54px);
+}
+.tear-section h2 {
+  font-family: var(--font-fraunces);
+  font-weight: 700;
+  font-size: var(--fs-2xl);
+  line-height: 1.15;
+  color: #1f2a5c;
+}
+.tear-section h2 ~ p {
+  margin-top: 0.8em;
+}
+.tear-section h3 {
+  font-weight: 700;
+}
+.tear-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1.5em 2.2em;
+  margin-top: 1.1em;
+}
+.tear-pairs dt {
+  font-family: var(--font-fraunces);
+  font-weight: 700;
+  font-size: 1.08em;
+  line-height: 1.25;
+  color: #1f2a5c;
+}
+.tear-pairs dd {
+  margin-top: 0.35em;
+}
+
+/* SmartCook's three findings, on sticky notes. */
+.tear-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 20px;
+  margin-top: 2.2em;
+}
+.tear-notes li {
+  padding: 1.2em 1.1em 1.4em;
+  rotate: -1deg;
+  background: #fff0ae;
+  font-family: var(--font-caveat);
+  font-size: max(1.3rem, var(--fs-xl));
+  line-height: 1.2;
+  color: #3b3320;
+  box-shadow: 1px 5px 9px rgba(70, 45, 20, 0.16);
+}
+.tear-notes li:nth-child(2) {
+  rotate: 1.2deg;
+  background: #f9dcd3;
+}
+.tear-notes li:nth-child(3) {
+  rotate: -0.5deg;
+  background: #cfe3f2;
+}
+.tear-more {
+  margin-top: 2em;
+}
+.tear-more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: #fffaf0;
+  background: var(--navy);
+  cursor: pointer;
+  list-style: none;
+}
+.tear-more > summary::-webkit-details-marker {
+  display: none;
+}
+.tear-more[open] > summary .when-closed,
+.tear-more:not([open]) > summary .when-open {
+  display: none;
+}
+
+/* Screenshots, taped to the page. */
+.tear-shots {
+  display: grid;
+  gap: clamp(26px, 4vw, 40px);
+  margin-top: 2.6em;
+}
+.tear-shots .is-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(26px, 3vw, 34px);
+}
+.taped {
+  position: relative;
+  padding: 8px;
+  background: #fffefb;
+  box-shadow: 0 1px 0 #efe6d4, 2px 7px 14px rgba(70, 45, 20, 0.2);
+}
+.taped img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Phone screens. The device is only a dark edge, so the design does the talking. */
+.phones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4em clamp(16px, 3vw, 34px);
+  margin-top: 1.8em;
+}
+.phones.is-steps {
+  counter-reset: step;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(14px, 2.2vw, 24px);
+}
+@media (max-width: 760px) {
+  .phones,
+  .phones.is-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.phones img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: clamp(4px, 0.6vw, 6px) solid #1d2320;
+  border-radius: clamp(16px, 2.2vw, 24px);
+  box-shadow: 2px 7px 14px rgba(70, 45, 20, 0.24);
+}
+.phones h3 {
+  margin-top: 0.9em;
+  font-family: var(--font-fraunces);
+  line-height: 1.2;
+  color: #1f2a5c;
+}
+.phones.is-steps li {
+  counter-increment: step;
+}
+.phones.is-steps h3::before {
+  content: counter(step) ". ";
+  color: var(--ink);
+}
+.phones p {
+  margin-top: 0.3em;
+  font-size: max(0.9375rem, var(--fs-sm));
+  line-height: 1.45;
+}
+
+/* A job's ticket, full size: from, to, and the place on the stub. */
+.pass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: min(100%, 640px);
+  margin-top: 1.6em;
+  rotate: -0.6deg;
+  background: #fffefb;
+  border-radius: 8px;
+  box-shadow: 2px 6px 13px rgba(70, 45, 20, 0.2);
+  overflow: hidden;
+}
+.pass p {
+  max-width: none;
+  line-height: 1.15;
+}
+.pass-trip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 2vw, 20px);
+  padding: clamp(16px, 2.6vw, 26px) clamp(14px, 2.6vw, 28px);
+  font-family: var(--font-fraunces);
+  font-weight: 700;
+  font-size: clamp(1.0625rem, 2.6vw, 1.625rem);
+}
+.pass-trip svg {
+  flex: 1;
+  min-width: 0;
+  max-width: 190px;
+  color: var(--ink);
+}
+.pass-stub {
+  display: grid;
+  place-items: center;
+  padding: 0 clamp(12px, 2.4vw, 26px);
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  border-left: 3px dashed #fffefb;
+}
+@media (max-width: 460px) {
+  .pass {
+    grid-template-columns: 1fr;
+  }
+  .pass-stub {
+    padding-block: 8px;
+    border-left: 0;
+    border-top: 3px dashed #fffefb;
+  }
+}
+
+/* What got quicker: the pale bar is before, the inked end is what was left. */
+.cuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.5em 2.6em;
+  margin-top: 1.1em;
+}
+.cuts h3 {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cuts li p {
+  font-family: var(--font-fraunces);
+  font-size: var(--fs-2xl);
+  line-height: 1.3;
+}
+.cuts-to {
+  font-family: var(--font-caveat);
+  color: #6b6553;
+}
+.cuts strong {
+  color: var(--ink);
+}
+.cuts-bar {
+  display: block;
+  height: 12px;
+  margin-top: 0.4em;
+  border-radius: 3px 5px 4px 6px;
+  background: linear-gradient(90deg, var(--ink) calc(100% * var(--left)), color-mix(in srgb, var(--ink) 20%, #fffdf7) 0);
+}
+
+/* What I can be hired for: the role, what I'd do, then the work that shows it. */
+.hire {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.9em 2.6em;
+  margin-top: 1.2em;
+}
+.hire > li {
+  padding-top: 1em;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.tear .hire h3 {
+  font-family: var(--font-fraunces);
+  font-size: 1.25em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.hire p {
+  margin-top: 0.4em;
+}
+.hire ul {
+  margin-top: 0.6em;
+}
+.hire ul li {
+  padding-block: 0.25em;
+  line-height: 1.5;
+}
+.hire ul a {
+  font-weight: 700;
+  color: #1f2a5c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* On a very short book, the aside makes way for the buttons. */
+@container (max-height: 500px) {
+  .hello-aside {
+    display: none;
+  }
+}
+
+/* The recording, in one big film frame. */
+.film-big {
+  --hole: 11px;
+  margin-top: 2.4em;
+  padding-inline: 10px;
+}
+.film-big video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #17151b;
+}
+.tear-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.6em 2.4em;
+  margin-top: 1.1em;
+}
+.tear-features h3 {
+  color: var(--ink);
+}
+.tear-features ul {
+  margin-top: 0.3em;
+}
+.tear-features.is-one ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  column-gap: 2.4em;
+}
+.tear-features li,
+.ticket-list li {
+  position: relative;
+  padding-left: 1.6em;
+}
+.tear-features li {
+  padding-block: 0.22em;
+}
+/* A hand-drawn tick. */
+.tear-features li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.62em;
+  width: 0.85em;
+  height: 0.42em;
+  border: solid var(--ink);
+  border-width: 0 0 2.5px 2.5px;
+  border-radius: 1px 3px;
+  rotate: -48deg;
+}
+
+/* The architecture, drawn as levels with what travels between them. */
+.arch {
+  margin-top: 1.3em;
+  max-width: 760px;
+}
+.arch-via {
+  position: relative;
+  margin-left: 30px;
+  padding: 11px 0 11px 22px;
+  font-family: var(--font-caveat);
+  font-size: max(1.15rem, var(--fs-lg));
+  line-height: 1.15 !important;
+  color: #5a4a3a;
+}
+.arch-via::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 6px;
+  border-left: 2px solid var(--ink);
+}
+.arch-via::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: 5px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.arch-layer {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.32fr) 1fr;
+  gap: 10px 18px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 7px 4px 8px 5px;
+  background: color-mix(in srgb, var(--ink) 7%, #fffdf7);
+}
+.arch-layer h3 {
+  line-height: 1.25;
+}
+.arch-layer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.arch-layer li {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: #fffefb;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+  font-size: max(0.9375rem, var(--fs-sm));
+}
+@media (max-width: 560px) {
+  .arch-layer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tear-steps {
+  counter-reset: step;
+  margin-top: 1em;
+}
+.tear-steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.45em 0 0.45em 2.7em;
+}
+.tear-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.28em;
+  width: 1.85em;
+  height: 1.85em;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50% 46% 52% 48%;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.tear-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1em;
+}
+.tear-stack li {
+  padding: 5px 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 13%, #fffdf7);
+  font-size: max(0.9375rem, var(--fs-sm));
+}
+.tear-note {
+  margin-top: 2.4em;
+  font-size: max(0.875rem, var(--fs-sm));
+  color: #5f5a4b;
+}
+.tear-foot {
+  margin-top: 2.6em;
+  padding-top: 1.2em;
+  border-top: 2px dashed rgba(31, 42, 92, 0.2);
+}
+.tear-foot a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6em;
+  min-height: 44px;
+  font-family: var(--font-fraunces);
+  font-weight: 700;
+  font-size: var(--fs-xl);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.tear-foot span {
+  font-family: var(--font-caveat);
+  font-size: 1.1em;
+  color: #8a3b23;
+}
+
+/* The full list of what each job involved (one-page view). */
+.ticket-list {
+  margin-top: 6px;
+}
+.ticket-list li {
+  padding: 3px 0 3px 1.1em;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.ticket-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.85em;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--stub);
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { liveSpreads } from "@/lib/spreads";
+import { useSpreadPath } from "@/lib/use-spread-path";
 
 // Bookmark tabs sticking out of the book's edge: one per spread. Real links,
 // so every section is one click (and one crawl) away.
 export default function Ribbons() {
-  const pathname = usePathname();
+  const pathname = useSpreadPath();
   return (
     <nav className="ribbons" aria-label="Sections">
       {liveSpreads.map((s) => (

@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { profile, site } from "@/lib/content";
+import { profile, services, site } from "@/lib/content";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${profile.name} | ${profile.role}`, template: `%s | ${profile.name}` },
+  title: { default: site.title, template: `${profile.name} | %s` },
   description: profile.summary,
   applicationName: profile.name,
   authors: [{ name: profile.name, url: site.url }],
   creator: profile.name,
-  keywords: ["Mana Khare", "creative developer", "product engineer", "frontend engineer", "full-stack developer", "Bengaluru", "portfolio", "Three.js", "React", "Next.js"],
+  keywords: [profile.name, profile.role, ...services.map((s) => s.role), "Web developer in Bengaluru", "React developer", "Next.js developer"],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: profile.name, locale: site.locale, url: "/", title: `${profile.name} | ${profile.role}`, description: profile.summary },
-  twitter: { card: "summary_large_image", title: `${profile.name} | ${profile.role}`, description: profile.summary },
+  openGraph: { type: "website", siteName: profile.name, locale: site.locale, url: "/", title: site.title, description: profile.summary },
+  twitter: { card: "summary_large_image", title: site.title, description: profile.summary },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 

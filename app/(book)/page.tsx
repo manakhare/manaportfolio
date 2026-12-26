@@ -56,15 +56,15 @@ export default function HelloSpread() {
                 </li>
               ))}
             </ul>
-            <p className="hand text-xl" style={{ marginTop: u(3.5), maxWidth: u(70), rotate: "-2deg" }}>
+            <p className="hello-aside hand text-xl" style={{ marginTop: u(3.5), maxWidth: u(70), rotate: "-2deg" }}>
               {profile.notes.currently} ↗
             </p>
             <nav aria-label="Start here" className="flex flex-wrap" style={{ marginTop: u(4), gap: u(2) }}>
               <Link href="/work" className="page-pill" scroll={false}>
                 See my work →
               </Link>
-              <Link href="/contact" className="page-pill" scroll={false}>
-                Say hi
+              <Link href="/hire" className="page-pill" scroll={false}>
+                Hire me
               </Link>
             </nav>
           </div>

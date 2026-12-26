@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { bookState } from "@/lib/book-state";
 import { liveSpreads, spreadIndex } from "@/lib/spreads";
+import { useSpreadPath } from "@/lib/use-spread-path";
 
 // Turns the server-rendered HTML pages like a real scrapbook.
 //
@@ -63,7 +64,7 @@ const toSpine = (deg: number, a: number) => `linear-gradient(${deg}deg, rgba(45,
 type Snapshot = { left: HTMLElement; right: HTMLElement };
 
 export default function BookController() {
-  const pathname = usePathname();
+  const pathname = useSpreadPath(); // a project's sheet over the book doesn't turn it
   const router = useRouter();
   const st = useRef({
     busy: false,
@@ -260,9 +261,11 @@ export default function BookController() {
     };
 
     // Back to the closed book on the sand: the opening, played in reverse.
-    // Only from the very first page, where the cover would be.
+    // Only from the very first page, where the cover would be. data-intro is
+    // only set when a visit starts on the home page, so ask whether the book is
+    // closed rather than whether it was ever opened.
     const close = async () => {
-      if (h.dataset.intro !== "open" || st.current.busy || spreadIndex(st.current.path ?? "/") !== 0) return;
+      if (introActive() || st.current.busy || spreadIndex(st.current.path ?? "/") !== 0) return;
       if (st.current.single && st.current.side !== 0) return;
       st.current.busy = true;
       st.current.snapshot = null;
@@ -445,6 +448,7 @@ export default function BookController() {
   // ---- Asking for a page ----
   const go = useCallback(
     (dir: 1 | -1) => {
+      if (html().dataset.sheet !== undefined) return; // reading a torn-out page
       if (html().dataset.intro === "closed") {
         if (dir > 0) st.current.open?.();
         return;

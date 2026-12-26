@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Spread from "@/components/book/Spread";
 import { Label, Scrap, Washi } from "@/components/book/Decor";
 import PhotoArea from "@/components/book/PhotoArea";
@@ -8,21 +9,33 @@ import { pageMeta } from "@/lib/seo";
 import { spreadById } from "@/lib/spreads";
 
 const def = spreadById("journey");
-export const metadata = pageMeta({ title: def.title, description: def.description, path: def.path });
+export const metadata = pageMeta({ title: def.seoTitle, description: def.description, path: def.path });
 
 const u = (n: number) => `calc(${n} * var(--u))`;
 const stubs = ["#4f9fb8", "#c98a5a", "#7a9a5e", "#b0412a", "#7a4f9a"];
 
-// Each step of the path is a ticket, oldest first.
+// Each step of the path is a ticket, oldest first. A job's ticket opens its page
+// (data-tear marks what the page grows out of).
 function Tickets({ from, to }: { from: number; to: number }) {
   return (
     <ol className="flex flex-col" style={{ gap: u(2.6) }}>
       {history.slice(from, to).map((h, i) => (
-        <li key={h.title} className="ticket" style={{ ["--stub" as string]: stubs[(from + i) % stubs.length], rotate: `${(from + i) % 2 ? 0.8 : -0.8}deg` }}>
+        <li key={h.title} className="ticket" data-tear={h.job ? "" : undefined} style={{ ["--stub" as string]: stubs[(from + i) % stubs.length], ["--r" as string]: `${(from + i) % 2 ? 0.8 : -0.8}deg` }}>
           <span className="ticket-stub">{h.year}</span>
           <div className="ticket-body">
-            <h3>{h.title}</h3>
-            <p>{h.detail}</p>
+            <h3>
+              {h.job ? (
+                <Link href={`/journey/${h.job.slug}`} scroll={false}>
+                  {h.title}
+                </Link>
+              ) : (
+                h.title
+              )}
+            </h3>
+            <p>
+              {h.detail}
+              {h.job ? <span className="ticket-more">read more</span> : null}
+            </p>
           </div>
         </li>
       ))}

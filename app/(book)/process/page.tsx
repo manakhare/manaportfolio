@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 import { spreadById } from "@/lib/spreads";
 
 const def = spreadById("process");
-export const metadata = pageMeta({ title: def.title, description: def.description, path: def.path });
+export const metadata = pageMeta({ title: def.seoTitle, description: def.description, path: def.path });
 
 const u = (n: number) => `calc(${n} * var(--u))`;
 
@@ -19,7 +19,7 @@ const stepsLeft = [
 ];
 const stepsRight = [
   { n: "4", h: "Spec and design", p: "A PRD, a technical spec and hi-fi screens for both roles, in one visual system." },
-  { n: "5", h: "Ship", p: "A working core loop and a rehearsed demo, with an honest line between what was real and what was simulated." },
+  { n: "5", h: "Plan the build", p: "A first version, a phased roadmap and a business model, with a clear line between now and not yet." },
 ];
 
 function Steps({ items }: { items: typeof stepsLeft }) {
@@ -59,7 +59,7 @@ export default function ProcessSpread() {
               How I work
             </h1>
             <p className="page-lede" style={{ marginTop: u(2), maxWidth: u(74) }}>
-              Here is the path SmartCook, an AI kitchen OS, took from a question at dinner time to a demo-ready product.
+              Here is the path SmartCook, an AI kitchen OS, took from a question at dinner time to a designed, specced product.
             </p>
             <div style={{ marginTop: u(4.5) }}>
               <Steps items={stepsLeft} />
